@@ -1,16 +1,16 @@
 # Stato del progetto nummo
 
-Ultimo aggiornamento: 26/11/2026 (2)
+Ultimo aggiornamento: 29/11/2026
 
-**Fase attuale**: Movimenti scritta e provata con un Bilanci API finto (lista, In programma, modifica, duplica, elimina, ricerca, filtri, coda offline per update e delete). Prossimo passo: prova di Movimenti sul telefono, poi service worker.
+**Fase attuale**: app principale completa e provata sul telefono con il vero Bilanci API (Movimenti, installazione, uso offline, aggiornamento). In corso la prova in parallelo a 1Money. Prossimo passo: giorno di cambio.
 
 ## Da dove riprendere
 
 1. **Su un altro PC**: `git pull` (o clona il repo). Indirizzo e chiave di Bilanci API non sono nel repo: tienili a portata (URL `/exec` del deployment e `API_KEY` dalle proprietà dello script).
 2. **App pubblicata** su GitHub Pages e collegata a Bilanci API (foglio `Dati nummo (prova)`). Su un nuovo dispositivo: aprire l'app e compilare il pannello Collegamento.
 3. **Modificare `pages.yml`** richiede un token GitHub con il permesso Workflows (fine-grained) o `workflow` (classic).
-4. **Da provare sul telefono**: in Movimenti modificare, duplicare ed eliminare qualche riga del foglio `Dati nummo (prova)` e controllare nel foglio che `update` aggiorni la riga giusta (con MODIFICATO_IL) e `delete` la tolga; provare anche in modalità aereo.
-5. **Passo successivo di sviluppo**: service worker `frontend/sw.js` (l'app si apre senza rete) e prova di installazione sul telefono.
+4. **In corso**: prova in parallelo a 1Money (nummo scrive in `Dati nummo (prova)`).
+5. **Giorno di cambio**: ultimo import da 1Money in `Dati 1Money`; `assegnaID()`; proprietà `SHEET_NAME` = `Dati 1Money` (Nuova versione del deployment); nella dashboard filtro in `getDati()` per le righe con data successiva a oggi.
 
 ## Fatto
 
@@ -45,15 +45,17 @@ Ultimo aggiornamento: 26/11/2026 (2)
 - [x] Prova di Inserisci e del salvataggio sul telefono con il vero Bilanci API
 - [x] Movimenti: lista per giorno, In programma, avviso in attesa con Invia ora, modifica (anche della categoria), duplica, elimina, ricerca e filtri mese / categoria / conto (provato solo con un Bilanci API finto)
 - [x] Coda offline anche per `update` e `delete`: una sola voce per ID; un movimento mai inviato modificato resta un `add`, eliminato sparisce dalla coda (provato solo con un Bilanci API finto)
-- [ ] Prova di Movimenti sul telefono con il vero Bilanci API
+- [x] Prova di Movimenti sul telefono con il vero Bilanci API
 - [x] Periodo come in 1Money, uno solo per Inserisci e Movimenti: intervallo, tutto il periodo, giorno, settimana, oggi, anno, mese; frecce, memoria dell'ultimo periodo, lettura `periodo` in Bilanci API (provato solo con un Bilanci API finto)
 - [x] Aggiornare Bilanci API (nuova versione del deployment) e provare i periodi sul telefono
 - [x] PWA: manifest e icone (anello sfumato con la n, sorgente `frontend/icons/icona.svg`)
 - [x] PWA: service worker `frontend/sw.js` (uso offline, aggiornamento alla riapertura) e versione dell'app in Impostazioni (provato in Chrome headless su localhost)
-- [ ] Prova sul telefono: installazione con "Aggiungi a schermata Home", apertura in modalità aereo, aggiornamento dopo un push
+- [x] Prova sul telefono: installazione con "Aggiungi a schermata Home", apertura in modalità aereo, aggiornamento dopo un push
 
 ### 4. Messa in uso
-- [ ] Prova in parallelo a 1Money per qualche giorno
+- [ ] `assegnaID()` sul foglio di prova (lo storico è già copiato lì): così in Movimenti si possono modificare anche le spese vecchie
+- [ ] Movimenti: filtro per sottocategoria, oltre a quello per categoria (lo stesso filtro va fatto nella dashboard)
+- [ ] Prova in parallelo a 1Money per qualche giorno (iniziata)
 - [ ] Giorno di cambio: ultimo import da 1Money, poi solo nummo
 
 ### 5. Dopo l'app principale
@@ -98,6 +100,7 @@ Ultimo aggiornamento: 26/11/2026 (2)
 
 ## Registro
 
+- **29/11/2026** – Provati dall'utente sul telefono con il vero Bilanci API: Movimenti (modifica, duplica, elimina, anche offline) e PWA (installazione, apertura in modalità aereo, aggiornamento dopo un push). Funzionano. Iniziata la prova in parallelo a 1Money. Aggiunti a Messa in uso `assegnaID()` sul foglio di prova e il filtro per sottocategoria in Movimenti. Le cose da fare per la dashboard Bilanci stanno nel progetto Claude, non qui.
 - **26/11/2026** – Icona della dashboard Bilanci, coerente con quella di nummo (anello con tre barre): `frontend/icons/bilanci-512.png`, `bilanci-192.png`, `bilanci-apple-touch-icon.png`, `bilanci-favicon-32.png`. Sta nel repo solo perché GitHub Pages la renda pubblica: la dashboard la usa con `setFaviconUrl` nel suo `doGet`. Non è usata dall'app nummo. Spiegazione in `README-FE.md` (sezione Icona della dashboard Bilanci) e richiamo in `CLAUDE.md`.
 - **26/11/2026** – Service worker `frontend/sw.js` e registrazione in `frontend/app.js`, con `VERSIONE_APP` mostrata in Impostazioni; aggiornati `README-FE.md`, `CLAUDE.md`, `docs/overview_funzionale.md`. Provato in Chrome headless su un server locale: pagina controllata dal service worker, file in cache, dati da Bilanci API invariati, apertura offline (anche da zero) con dati e coda, coda inviata al ritorno della rete, versione nuova subito dopo una modifica sul server e disponibile anche offline, cambio di versione del service worker con pulizia della cache vecchia; più tutte le prove precedenti.
 - **25/11/2026** – Layout A di Inserisci in `frontend/app.js` (`posizioneCornice`) e `frontend/app.css`; aggiornati `docs/overview_funzionale.md`, `docs/design_v3.md` e `CLAUDE.md`. Provato in Chrome headless simulando il Galaxy A54 con importi da un anno intero (niente scorrimento da 891 a 720 px), più tutte le prove precedenti (92 controlli). Commit fatto da Claude direttamente su GitHub, con il Mac non collegato.
