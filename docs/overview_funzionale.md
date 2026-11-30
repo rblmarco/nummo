@@ -96,7 +96,7 @@ Tre schermate dalla barra in basso (Inserisci, Movimenti, Impostazioni) più il 
 - In modifica e in duplica (da Movimenti) c'è anche il selettore Categoria sopra la sottocategoria; in modifica il pulsante è "Salva modifiche".
 
 ### 3. Movimenti
-- In alto, fermi: titolo, ricerca nelle note del periodo, filtri periodo / categoria / conto (il filtro Conto elenca i conti di spesa più quelli presenti nel periodo).
+- In alto, fermi: titolo, ricerca nelle note del periodo, filtri periodo / categoria / sottocategoria / conto (il filtro Conto elenca i conti di spesa più quelli presenti nel periodo). Il filtro Sottocategoria compare dopo aver scelto una categoria e si azzera quando la categoria cambia: elenca le sottocategorie attive, "Nessuna" se nel periodo ci sono movimenti senza sottocategoria e, a parte, quelle non più attive trovate nel periodo.
 - Avviso con i movimenti in attesa di invio (ed eventuale errore) e pulsante "Invia ora".
 - In cima "In programma" (tutte le date future), bordo tratteggiato, quando il periodo arriva fino a oggi.
 - Lista per giorno con totale del giorno. Titolo della riga: la nota senza tag (i tag come etichette), altrimenti sottocategoria o categoria; sotto "Categoria › Sottocategoria", con il conto solo se non è l'unico conto di spesa.

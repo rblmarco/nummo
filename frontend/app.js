@@ -8,7 +8,7 @@
   'use strict';
 
   /** Versione dell'app mostrata in Impostazioni: si aggiorna a ogni consegna, serve a vedere se il telefono ha l'ultima */
-  const VERSIONE_APP = '26/11/2026 · 1';
+  const VERSIONE_APP = '30/11/2026 · 1';
 
   /* ---------- Service worker: uso offline e aggiornamento automatico (sw.js) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -190,7 +190,7 @@
     periodi: {},           // movimenti dei periodi fuori dal bootstrap: { chiave: [..] | 'carico' | { errore } }
     periodo: leggiPeriodo(), // periodo mostrato in Inserisci e Movimenti: { tipo, da, a } (date AAAA-MM-GG)
     tipo: 'Spesa',         // interruttore Spesa / Entrata
-    filtri: { cat: null, conto: null, testo: '' }, // filtri di Movimenti
+    filtri: { cat: null, sub: null, conto: null, testo: '' }, // filtri di Movimenti (sub: sottocategoria, '' = senza sottocategoria)
     tab: 'impostazioni'
   };
 
@@ -792,12 +792,13 @@
   }
   function segnato(m) { return m.tipo === 'Entrata' ? m.importo : -m.importo; }
 
-  /** Applica ricerca e filtri di categoria e conto */
+  /** Applica ricerca e filtri di categoria, sottocategoria e conto */
   function filtra(lista) {
     const f = stato.filtri;
     const q = f.testo.trim().toLowerCase();
     return lista.filter(function (m) {
       if (f.cat && m.categoria !== f.cat) return false;
+      if (f.cat && f.sub !== null && (m.sottocategoria || '') !== f.sub) return false;
       if (f.conto && m.conto !== f.conto) return false;
       if (q && String(m.nota || '').toLowerCase().indexOf(q) < 0) return false;
       return true;
@@ -892,7 +893,7 @@
       });
       if (tagliato) html += '<div class="riga-pulsante"><button type="button" class="pulsante vetro-leggero" data-azione="mostra-altri">Mostra altri movimenti (' + (lista.length - righe) + ')</button></div>';
       if (!giorni.length) {
-        const filtrato = stato.filtri.cat || stato.filtri.conto || stato.filtri.testo.trim();
+        const filtrato = stato.filtri.cat || stato.filtri.sub !== null || stato.filtri.conto || stato.filtri.testo.trim();
         html += '<div class="segnaposto vetro">' + (filtrato ? 'Nessun movimento con questi filtri.' : 'Nessun movimento in questo periodo.') + '</div>';
       } else {
         html += '<p class="suggerimento">Tocca per modificare · scorri per duplicare o eliminare</p>';
@@ -926,6 +927,8 @@
     document.getElementById('mov-filtri').innerHTML =
       chipFiltro('periodo', etichettaPeriodo(stato.periodo), true) +
       chipFiltro('filtro-cat', f.cat || 'Categoria', !!f.cat) +
+      // la sottocategoria si sceglie solo dopo la categoria
+      (f.cat ? chipFiltro('filtro-sub', f.sub === null ? 'Sottocategoria' : (f.sub || 'Nessuna'), f.sub !== null) : '') +
       chipFiltro('filtro-conto', f.conto || 'Conto', !!f.conto);
     renderListaMovimenti();
   }
@@ -956,6 +959,30 @@
         ms.map(function (c) { return voceScelta('scegli-cat', c.nome, c.nome, null, stato.filtri.cat === c.nome); }).join('') + '</div>';
     });
     apriPannello(testaPannello('category', 'Categoria') + '<div>' + html + '</div>');
+  }
+
+  /** Sottocategorie della categoria scelta: quelle attive, poi quelle non più attive trovate nei movimenti del periodo */
+  function apriFiltroSub() {
+    const f = stato.filtri;
+    const cat = ['Spesa', 'Entrata'].map(function (t) { return macroCategorie(t); }).reduce(function (a, b) { return a.concat(b); }, [])
+      .find(function (c) { return c.nome === f.cat; });
+    const attive = cat ? cat.sub.slice() : [];
+    const altre = [];
+    let senza = false;
+    const movs = movimentiDelPeriodo(stato.periodo);
+    if (Array.isArray(movs)) movs.forEach(function (m) {
+      if (m.categoria !== f.cat) return;
+      if (!m.sottocategoria) senza = true;
+      else if (attive.indexOf(m.sottocategoria) < 0 && altre.indexOf(m.sottocategoria) < 0) altre.push(m.sottocategoria);
+    });
+    altre.sort();
+    let html = '<div class="lista vetro">' + voceScelta('scegli-sub', '*', 'Tutte le sottocategorie', null, f.sub === null) + '</div>' +
+      '<span class="gruppo-titolo">' + esc(f.cat) + '</span><div class="lista vetro">' +
+      attive.map(function (s) { return voceScelta('scegli-sub', s, s, null, f.sub === s); }).join('') +
+      (senza ? voceScelta('scegli-sub', '', 'Nessuna', 'Movimenti senza sottocategoria', f.sub === '') : '') + '</div>';
+    if (altre.length) html += '<span class="gruppo-titolo">Non più attive</span><div class="lista vetro">' +
+      altre.map(function (s) { return voceScelta('scegli-sub', s, s, null, f.sub === s); }).join('') + '</div>';
+    apriPannello(testaPannello('category', 'Sottocategoria') + '<div>' + html + '</div>');
   }
 
   function apriFiltroConto() {
@@ -1635,10 +1662,16 @@
     else if (a === 'periodo-intervallo') apriIntervallo();
     else if (a === 'applica-intervallo') applicaIntervallo();
     else if (a === 'filtro-cat') apriFiltroCat();
+    else if (a === 'filtro-sub') apriFiltroSub();
     else if (a === 'filtro-conto') apriFiltroConto();
-    else if (a === 'scegli-cat' || a === 'scegli-conto') {
-      const k = { 'scegli-cat': 'cat', 'scegli-conto': 'conto' }[a];
-      stato.filtri[k] = el.dataset.valore || null;
+    else if (a === 'scegli-cat' || a === 'scegli-sub' || a === 'scegli-conto') {
+      if (a === 'scegli-sub') stato.filtri.sub = el.dataset.valore === '*' ? null : el.dataset.valore;
+      else {
+        const k = a === 'scegli-cat' ? 'cat' : 'conto';
+        const v = el.dataset.valore || null;
+        if (k === 'cat' && v !== stato.filtri.cat) stato.filtri.sub = null; // cambiando categoria si azzera la sottocategoria
+        stato.filtri[k] = v;
+      }
       limiteRighe = BLOCCO_RIGHE;
       chiudiPannello();
       render();
