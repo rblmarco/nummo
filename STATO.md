@@ -53,7 +53,7 @@ Ultimo aggiornamento: 30/11/2026
 - [x] Prova sul telefono: installazione con "Aggiungi a schermata Home", apertura in modalità aereo, aggiornamento dopo un push
 
 ### 4. Messa in uso
-- [ ] `assegnaID()` sul foglio di prova (lo storico è già copiato lì): così in Movimenti si possono modificare anche le spese vecchie
+- [x] `assegnaID()` sul foglio di prova (lo storico è già copiato lì): così in Movimenti si possono modificare anche le spese vecchie
 - [x] Movimenti: filtro per sottocategoria, oltre a quello per categoria (fatto anche nella dashboard) (provato solo con un Bilanci API finto)
 - [x] Prova sul telefono del filtro per sottocategoria
 - [ ] Prova in parallelo a 1Money per qualche giorno (iniziata)
@@ -102,6 +102,7 @@ Ultimo aggiornamento: 30/11/2026
 
 ## Registro
 
+- **30/11/2026** – `assegnaID()` lanciato dall'utente su `Dati nummo (prova)`: le spese storiche ora si modificano in Movimenti. Il messaggio "N ID assegnati" non compare nel registro perché la funzione lo restituisce senza scriverlo con `Logger.log`. Il conto resta nascosto sulle spese con Liquidità (unico conto di spesa) e visibile su quelle vecchie di 1Money: confermato così.
 - **30/11/2026** – Filtro per sottocategoria approvato con l'anteprima interattiva e provato dall'utente sul telefono: funziona. Pubblicato anche nella dashboard.
 - **30/11/2026** – Filtro per sottocategoria in Movimenti (`apriFiltroSub()`, `stato.filtri.sub`) in `frontend/app.js`; `VERSIONE_APP` 30/11/2026 · 1; aggiornati `docs/overview_funzionale.md` e `docs/design_v3.md`. Provato in Chrome headless a 412×892 con un Bilanci API finto (sottocategoria attiva, Nessuna, non più attiva, cambio e azzeramento della categoria, filtro senza risultati). Lo stesso filtro è stato fatto nella tab Movimenti della dashboard.
 - **29/11/2026** – Provati dall'utente sul telefono con il vero Bilanci API: Movimenti (modifica, duplica, elimina, anche offline) e PWA (installazione, apertura in modalità aereo, aggiornamento dopo un push). Funzionano. Iniziata la prova in parallelo a 1Money. Aggiunti a Messa in uso `assegnaID()` sul foglio di prova e il filtro per sottocategoria in Movimenti. Le cose da fare per la dashboard Bilanci stanno nel progetto Claude, non qui.
