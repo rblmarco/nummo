@@ -55,7 +55,7 @@ Ultimo aggiornamento: 30/11/2026
 ### 4. Messa in uso
 - [ ] `assegnaID()` sul foglio di prova (lo storico è già copiato lì): così in Movimenti si possono modificare anche le spese vecchie
 - [x] Movimenti: filtro per sottocategoria, oltre a quello per categoria (fatto anche nella dashboard) (provato solo con un Bilanci API finto)
-- [ ] Prova sul telefono del filtro per sottocategoria
+- [x] Prova sul telefono del filtro per sottocategoria
 - [ ] Prova in parallelo a 1Money per qualche giorno (iniziata)
 - [ ] Giorno di cambio: ultimo import da 1Money, poi solo nummo
 
@@ -98,10 +98,11 @@ Ultimo aggiornamento: 30/11/2026
 | 26/11/2026 | Service worker: per i file dell'app prima la rete (convalida della cache, copia salvata se la rete manca o non risponde entro 4 s), per i font di Google prima la copia salvata; Bilanci API non passa dal service worker. Riga "Versione app" in Impostazioni per verificare l'aggiornamento |
 | 26/11/2026 | Con il Mac collegato commit e push li fa l'utente con Fork; senza Mac Claude fa commit e push direttamente su `main` |
 | 25/11/2026 | Investimenti: si registreranno in nummo come trasferimenti (voce "Sposta"), come in 1Money; sostituisce "niente trasferimenti tra conti" del 24/11. Si fa dopo la fine dell'app principale |
-| 30/11/2026 | Movimenti: filtro Sottocategoria come chip a parte, visibile solo dopo aver scelto una categoria e azzerato al cambio di categoria; propone le sottocategorie attive, "Nessuna" (movimenti senza sottocategoria) e quelle non più attive presenti nel periodo |
+| 30/11/2026 | Movimenti: filtro Sottocategoria come chip a parte, visibile solo dopo aver scelto una categoria e azzerato al cambio di categoria; propone le sottocategorie attive, "Nessuna" (movimenti senza sottocategoria) e quelle non più attive presenti nel periodo. Approvato dall'utente con un'anteprima interattiva |
 
 ## Registro
 
+- **30/11/2026** – Filtro per sottocategoria approvato con l'anteprima interattiva e provato dall'utente sul telefono: funziona. Pubblicato anche nella dashboard.
 - **30/11/2026** – Filtro per sottocategoria in Movimenti (`apriFiltroSub()`, `stato.filtri.sub`) in `frontend/app.js`; `VERSIONE_APP` 30/11/2026 · 1; aggiornati `docs/overview_funzionale.md` e `docs/design_v3.md`. Provato in Chrome headless a 412×892 con un Bilanci API finto (sottocategoria attiva, Nessuna, non più attiva, cambio e azzeramento della categoria, filtro senza risultati). Lo stesso filtro è stato fatto nella tab Movimenti della dashboard.
 - **29/11/2026** – Provati dall'utente sul telefono con il vero Bilanci API: Movimenti (modifica, duplica, elimina, anche offline) e PWA (installazione, apertura in modalità aereo, aggiornamento dopo un push). Funzionano. Iniziata la prova in parallelo a 1Money. Aggiunti a Messa in uso `assegnaID()` sul foglio di prova e il filtro per sottocategoria in Movimenti. Le cose da fare per la dashboard Bilanci stanno nel progetto Claude, non qui.
 - **26/11/2026** – Icona della dashboard Bilanci, coerente con quella di nummo (anello con tre barre): `frontend/icons/bilanci-512.png`, `bilanci-192.png`, `bilanci-apple-touch-icon.png`, `bilanci-favicon-32.png`. Sta nel repo solo perché GitHub Pages la renda pubblica: la dashboard la usa con `setFaviconUrl` nel suo `doGet`. Non è usata dall'app nummo. Spiegazione in `README-FE.md` (sezione Icona della dashboard Bilanci) e richiamo in `CLAUDE.md`.
