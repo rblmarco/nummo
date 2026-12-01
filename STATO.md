@@ -1,6 +1,6 @@
 # Stato del progetto nummo
 
-Ultimo aggiornamento: 30/11/2026
+Ultimo aggiornamento: 01/12/2026
 
 **Fase attuale**: app principale completa e provata sul telefono con il vero Bilanci API (Movimenti, installazione, uso offline, aggiornamento). In corso la prova in parallelo a 1Money. Prossimo passo: giorno di cambio.
 
@@ -58,12 +58,14 @@ Ultimo aggiornamento: 30/11/2026
 - [x] Prova sul telefono del filtro per sottocategoria
 - [ ] Prova in parallelo a 1Money per qualche giorno (iniziata)
 - [ ] Giorno di cambio: ultimo import da 1Money, poi solo nummo
+- [ ] **Tag `#solobeni`** (da valutare più avanti): in `Dati 1Money` arriveranno righe dei veicoli dal 2011 al 2019 con `#solobeni`, aggiunte solo per la tab Beni della dashboard. Nella dashboard sono escluse da tutte le altre tab e dal saldo di Movimenti. nummo oggi non le distingue: decidere se escluderle da anello e totali (e come mostrarle in Movimenti)
 
 ### 5. Dopo l'app principale
 - [ ] **Sposta**: terza voce Spesa / Entrata / Sposta per spostare soldi tra Liquidità e i conti di investimento, nei due sensi. Scrive una riga come 1Money: TIPOLOGIA `Trasferimento`, DAL CONTO, AL CONTO, importo, data, nota; niente categoria. La dashboard ignora i trasferimenti, quindi il risparmio non cambia. Serve: pannello semplificato (da conto, a conto, importo, data, nota) con anteprima prima del codice; Bilanci API che scrive e legge anche `Trasferimento`; spostamenti visibili in Movimenti
 
 ## Punti aperti
 
+- **`#solobeni`**: come trattare in nummo le righe con questo tag (vedi Da fare, punto 4). Rimandato dall'utente.
 - **Sposta (investimenti)**: deciso di farlo dopo la fine dell'app principale (vedi Da fare, punto 5). Da definire allora: anteprima del pannello e adattamento di Bilanci API.
 
 ## Decisioni prese
@@ -102,6 +104,7 @@ Ultimo aggiornamento: 30/11/2026
 
 ## Registro
 
+- **01/12/2026** – Nella dashboard Bilanci nuovo tag `#solobeni` (pubblicato): le righe con il tag contano solo nella tab Beni, sono escluse dalle altre tab e in Movimenti si vedono con la scritta "solo beni", fuori dal saldo. L'utente aggiungerà a `Dati 1Money` 48 righe dei veicoli dal 2011 al 2019 con questo tag. Aggiunto a Da fare e Punti aperti come gestirlo in nummo, da decidere più avanti.
 - **30/11/2026** – `assegnaID()` lanciato dall'utente su `Dati nummo (prova)`: le spese storiche ora si modificano in Movimenti. Il messaggio "N ID assegnati" non compare nel registro perché la funzione lo restituisce senza scriverlo con `Logger.log`. Il conto resta nascosto sulle spese con Liquidità (unico conto di spesa) e visibile su quelle vecchie di 1Money: confermato così.
 - **30/11/2026** – Filtro per sottocategoria approvato con l'anteprima interattiva e provato dall'utente sul telefono: funziona. Pubblicato anche nella dashboard.
 - **30/11/2026** – Filtro per sottocategoria in Movimenti (`apriFiltroSub()`, `stato.filtri.sub`) in `frontend/app.js`; `VERSIONE_APP` 30/11/2026 · 1; aggiornati `docs/overview_funzionale.md` e `docs/design_v3.md`. Provato in Chrome headless a 412×892 con un Bilanci API finto (sottocategoria attiva, Nessuna, non più attiva, cambio e azzeramento della categoria, filtro senza risultati). Lo stesso filtro è stato fatto nella tab Movimenti della dashboard.
