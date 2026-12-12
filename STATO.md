@@ -58,7 +58,7 @@ Ultimo aggiornamento: 12/12/2026
 - [x] Prova sul telefono del filtro per sottocategoria
 - [ ] Prova in parallelo a 1Money per qualche giorno (iniziata)
 - [x] Cambio: la dashboard legge il foglio di nummo dall'11/12/2026; il 12/12/2026 il foglio è rinominato `Dati nummo`. Non serve un ultimo import da 1Money
-- [ ] Rinomina del foglio: l'utente rinomina la scheda in `Dati nummo`, imposta `SHEET_NAME` = `Dati nummo` in Bilanci API e pubblica la dashboard con `FOGLIO_DATI` = `Dati nummo`
+- [x] Rinomina del foglio (12/12/2026): scheda `Dati nummo`, `SHEET_NAME` = `Dati nummo` in Bilanci API, dashboard con `FOGLIO_DATI` = `Dati nummo`. Provato dall'utente: nummo funziona
 - [ ] **Tag `#solobeni`** (da valutare più avanti): in `Dati 1Money` arriveranno righe dei veicoli dal 2011 al 2019 con `#solobeni`, aggiunte solo per la tab Beni della dashboard. Nella dashboard sono escluse da tutte le altre tab e dal saldo di Movimenti. nummo oggi non le distingue: decidere se escluderle da anello e totali (e come mostrarle in Movimenti)
 
 ### 5. Dopo l'app principale
@@ -116,6 +116,7 @@ Ultimo aggiornamento: 12/12/2026
 
 ## Registro
 
+- **12/12/2026** – Rinomina fatta dall'utente: nummo dava "Non trovo il foglio \"Dati nummo (prova)\"" finché non è stata aggiornata la proprietà `SHEET_NAME` (vale subito, senza nuovo deployment); ora funziona.
 - **12/12/2026** – Deciso di rinominare il foglio dei movimenti da `Dati nummo (prova)` a `Dati nummo`: il cambio da 1Money è già avvenuto (la dashboard legge il foglio di nummo). Bilanci API non cambia codice, basta la proprietà `SHEET_NAME`; la dashboard ha un nuovo `Code.gs` con `FOGLIO_DATI` = `Dati nummo`. Aggiornati `README-BE.md`, `README-FE.md`, `CLAUDE.md`.
 - **12/12/2026** – Sposta, fase 1: terza voce dell'interruttore in Inserisci (`renderSposta()`), pannello Sposta con selettori Da / A (`apriSposta()`), righe e filtri in Movimenti (`htmlRigaSposta()`, `stato.filtri.contoA`), spostamenti fuori dai totali (`segnato()`, `totaleGruppo()`); `VERSIONE_APP` 12/12/2026 · 2. Bilanci API (`backend/Code.gs`) legge e scrive le righe `Trasferimento` (per ora legge solo quelle con `FONTE` = `app`): **da incollare nel progetto Apps Script con Nuova versione del deployment**. Aggiornati `docs/overview_funzionale.md` e `docs/design_v3.md`. Provato in Chrome headless a 412×892 con un Bilanci API finto: conti e anello con il netto del periodo, salvataggio (riga con `tipo` Trasferimento, `conto`, `contoA`), riga in Movimenti fuori dal totale del giorno, filtri, modifica. Non provato con il vero Bilanci API né sul telefono.
 - **12/12/2026** – Icona della dashboard Bilanci senza quadrato scuro: disco tondo con anello e barre, sfondo trasparente (`frontend/icons/bilanci-512.png`, `bilanci-192.png`, `bilanci-favicon-32.png`, stessi nomi). La dashboard la prende da sola dall'indirizzo di GitHub Pages, senza modifiche a `Code.gs`.
