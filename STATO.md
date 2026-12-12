@@ -10,7 +10,7 @@ Ultimo aggiornamento: 12/12/2026
 2. **App pubblicata** su GitHub Pages e collegata a Bilanci API (foglio `Dati nummo (prova)`). Su un nuovo dispositivo: aprire l'app e compilare il pannello Collegamento.
 3. **Modificare `pages.yml`** richiede un token GitHub con il permesso Workflows (fine-grained) o `workflow` (classic).
 4. **In corso**: prova in parallelo a 1Money (nummo scrive in `Dati nummo (prova)`).
-5. **Giorno di cambio**: ultimo import da 1Money in `Dati 1Money`; `assegnaID()`; proprietà `SHEET_NAME` = `Dati 1Money` (Nuova versione del deployment); nella dashboard filtro in `getDati()` per le righe con data successiva a oggi.
+5. **Giorno di cambio**: ultimo import da 1Money in `Dati 1Money`; `assegnaID()`; proprietà `SHEET_NAME` = `Dati 1Money` (Nuova versione del deployment); nella dashboard `FOGLIO_DATI` = `Dati 1Money` (dall'11/12/2026 legge `Dati nummo (prova)`; il filtro sulle date future c'è già).
 
 ## Fatto
 
