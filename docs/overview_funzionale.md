@@ -77,7 +77,7 @@ Tre schermate dalla barra in basso (Inserisci, Movimenti, Impostazioni) più il 
 - Attorno, in una griglia a 4 colonne, le categorie attive del tipo scelto con icona, nome e importo del periodo, nell'ordine della colonna Ordine del foglio Categorie: 4 nella prima riga, 1 a sinistra e 1 a destra dell'anello nelle due righe centrali, 4 nella quarta riga, le ultime 2 al centro della quinta. Le categorie di entrata occupano la griglia dall'alto. Oltre la 14ª: righe da 4 sotto, e solo allora la griglia scorre.
 - Le righe della cornice si stringono per stare nello spazio utile; la scritta "Tocca una categoria…" sparisce solo se lo spazio è poco.
 - Categorie non più attive: nessuna casella, ma i loro importi contano nel totale (segmento grigio nell'anello).
-- Un tocco al centro dell'anello passa da Spesa a Entrata e viceversa, come l'interruttore.
+- Un tocco al centro dell'anello passa alla voce successiva dell'interruttore, in giro: Spesa → Entrata → Sposta → Spesa.
 - Un tocco su una categoria apre il pannello Nuova spesa. Data proposta: oggi se il periodo mostrato lo contiene, altrimenti il suo ultimo giorno.
 
 ### Periodo (Inserisci e Movimenti)

@@ -8,7 +8,7 @@
   'use strict';
 
   /** Versione dell'app mostrata in Impostazioni: si aggiorna a ogni consegna, serve a vedere se il telefono ha l'ultima */
-  const VERSIONE_APP = '12/12/2026 · 2';
+  const VERSIONE_APP = '12/12/2026 · 3';
 
   /* ---------- Service worker: uso offline e aggiornamento automatico (sw.js) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -806,7 +806,7 @@
       '</div>' +
       htmlSegmentato() + '</div>' +
       '<div class="scorre"><div class="cornice">' + celle +
-        '<div class="anello">' + anello(segmenti, tot[stato.tipo]) + '<div class="anello-centro" role="button" tabindex="0" data-azione="scambia-tipo" aria-label="Passa a ' + (stato.tipo === 'Entrata' ? 'Spesa' : 'Entrata') + '">' + centro + '</div></div>' +
+        '<div class="anello">' + anello(segmenti, tot[stato.tipo]) + '<div class="anello-centro" role="button" tabindex="0" data-azione="scambia-tipo" aria-label="Passa a ' + TIPO_DOPO[stato.tipo] + '">' + centro + '</div></div>' +
       '</div>' +
       '<p class="suggerimento">Tocca una categoria per registrare ' + (stato.tipo === 'Entrata' ? 'un\'entrata' : 'una spesa') + '</p></div>';
   }
@@ -1567,6 +1567,9 @@
   }
 
   /** Pannello per una spesa nuova da Inserisci */
+  /** Tocco al centro dell'anello: Spesa → Entrata → Sposta → Spesa */
+  const TIPO_DOPO = { Spesa: 'Entrata', Entrata: 'Sposta', Sposta: 'Spesa' };
+
   /** Interruttore Spesa / Entrata / Sposta */
   function htmlSegmentato() {
     return '<div class="segmentato vetro-leggero" role="tablist">' +
@@ -1903,7 +1906,7 @@
       if (lista) lista.scrollTop = 0;
     }
     else if (a === 'tipo') { stato.tipo = el.dataset.tipo; render(); }
-    else if (a === 'scambia-tipo') { stato.tipo = stato.tipo === 'Spesa' ? 'Entrata' : 'Spesa'; render(); }
+    else if (a === 'scambia-tipo') { stato.tipo = TIPO_DOPO[stato.tipo] || 'Spesa'; render(); }
     else if (a === 'scorri') scorriSelettore(el.dataset.sel, +el.dataset.passo);
     else if (a === 'tag' && ns) {
       const t = el.dataset.tag;
