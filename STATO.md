@@ -9,7 +9,7 @@ Ultimo aggiornamento: 12/12/2026
 1. **Su un altro PC**: `git pull` (o clona il repo). Indirizzo e chiave di Bilanci API non sono nel repo: tienili a portata (URL `/exec` del deployment e `API_KEY` dalle proprietà dello script).
 2. **App pubblicata** su GitHub Pages e collegata a Bilanci API (foglio `Dati nummo`, che legge anche la dashboard). Su un nuovo dispositivo: aprire l'app e compilare il pannello Collegamento.
 3. **Modificare `pages.yml`** richiede un token GitHub con il permesso Workflows (fine-grained) o `workflow` (classic).
-4. **In corso**: l'utente aggiorna ancora 1Money in parallelo, per conto suo; il foglio di riferimento è già `Dati nummo`.
+4. **Prova in parallelo chiusa** (12/12/2026): il foglio di riferimento è `Dati nummo`.
 5. **Cambio**: di fatto già avvenuto l'11/12/2026 (la dashboard legge il foglio di nummo, che ha tutto lo storico). Il 12/12/2026 il foglio è stato rinominato da `Dati nummo (prova)` a `Dati nummo` (proprietà `SHEET_NAME` di Bilanci API e `FOGLIO_DATI` della dashboard). `Dati 1Money` resta come archivio.
 
 ## Fatto
@@ -56,7 +56,7 @@ Ultimo aggiornamento: 12/12/2026
 - [x] `assegnaID()` sul foglio di prova (lo storico è già copiato lì): così in Movimenti si possono modificare anche le spese vecchie
 - [x] Movimenti: filtro per sottocategoria, oltre a quello per categoria (fatto anche nella dashboard) (provato solo con un Bilanci API finto)
 - [x] Prova sul telefono del filtro per sottocategoria
-- [ ] Prova in parallelo a 1Money per qualche giorno (iniziata)
+- [x] Prova in parallelo a 1Money: chiusa il 12/12/2026. Il foglio di riferimento è `Dati nummo`; se l'utente aggiorna ancora 1Money lo fa per conto suo
 - [x] Cambio: la dashboard legge il foglio di nummo dall'11/12/2026; il 12/12/2026 il foglio è rinominato `Dati nummo`. Non serve un ultimo import da 1Money
 - [x] Rinomina del foglio (12/12/2026): scheda `Dati nummo`, `SHEET_NAME` = `Dati nummo` in Bilanci API, dashboard con `FOGLIO_DATI` = `Dati nummo`. Provato dall'utente: nummo funziona
 - [ ] **Tag `#solobeni`** (da valutare più avanti): in `Dati 1Money` arriveranno righe dei veicoli dal 2011 al 2019 con `#solobeni`, aggiunte solo per la tab Beni della dashboard. Nella dashboard sono escluse da tutte le altre tab e dal saldo di Movimenti. nummo oggi non le distingue: decidere se escluderle da anello e totali (e come mostrarle in Movimenti)
@@ -66,7 +66,7 @@ Ultimo aggiornamento: 12/12/2026
 
 - [ ] **Sposta, fase 2**: in Movimenti anche lo storico dei trasferimenti di 1Money (oggi Bilanci API legge solo quelli con `FONTE` = `app`). Da decidere come abbinare i nomi vecchi dei conti (ING, Directa, Conto deposito ING, Revolut, Allianz Insieme, BBVA) a quelli del foglio Conti
 - [x] **Sposta**: Bilanci API aggiornato dall'utente con il nuovo `backend/Code.gs` (Nuova versione del deployment, 12/12/2026)
-- [ ] **Sposta**: prova sul telefono (spostamento nuovo, modifica, filtri, riga nel foglio)
+- [x] **Sposta**: provato dall'utente sul telefono il 12/12/2026, funziona tutto
 
 ### 6. Migliorie richieste il 12/12/2026
 - [x] **Movimenti, filtro categorie**: nella tendina "Tutte le categorie" aggiungere le voci **"Tutte le spese"** e **"Tutte le entrate"**. Le categorie sotto restano come oggi (scelta dell'utente)
@@ -116,6 +116,7 @@ Ultimo aggiornamento: 12/12/2026
 
 ## Registro
 
+- **12/12/2026** – Sposta provato dall'utente sul telefono: funziona tutto. Chiusa la prova in parallelo a 1Money.
 - **12/12/2026** – Tocco al centro dell'anello in giro sulle tre voci: Spesa → Entrata → Sposta → Spesa (prima da Entrata tornava a Spesa); `TIPO_DOPO` in `frontend/app.js`, `VERSIONE_APP` 12/12/2026 · 3. Provato in Chrome headless.
 - **12/12/2026** – Rinomina fatta dall'utente: nummo dava "Non trovo il foglio \"Dati nummo (prova)\"" finché non è stata aggiornata la proprietà `SHEET_NAME` (vale subito, senza nuovo deployment); ora funziona.
 - **12/12/2026** – Deciso di rinominare il foglio dei movimenti da `Dati nummo (prova)` a `Dati nummo`: il cambio da 1Money è già avvenuto (la dashboard legge il foglio di nummo). Bilanci API non cambia codice, basta la proprietà `SHEET_NAME`; la dashboard ha un nuovo `Code.gs` con `FOGLIO_DATI` = `Dati nummo`. Aggiornati `README-BE.md`, `README-FE.md`, `CLAUDE.md`.
