@@ -64,7 +64,8 @@ Ultimo aggiornamento: 12/12/2026
 - [x] **Sposta, fase 1** (fatta il 12/12/2026, vedi registro): terza voce Spesa / Entrata / Sposta per spostare soldi tra Liquidità e i conti di investimento, nei due sensi. Scrive una riga come 1Money: TIPOLOGIA `Trasferimento`, DAL CONTO, AL CONTO, importo, data, nota; niente categoria. La dashboard ignora i trasferimenti, quindi il risparmio non cambia. Serve: pannello semplificato (da conto, a conto, importo, data, nota) con anteprima prima del codice; Bilanci API che scrive e legge anche `Trasferimento`; spostamenti visibili in Movimenti
 
 - [ ] **Sposta, fase 2**: in Movimenti anche lo storico dei trasferimenti di 1Money (oggi Bilanci API legge solo quelli con `FONTE` = `app`). Da decidere come abbinare i nomi vecchi dei conti (ING, Directa, Conto deposito ING, Revolut, Allianz Insieme, BBVA) a quelli del foglio Conti
-- [ ] **Sposta**: aggiornare Bilanci API con il nuovo `backend/Code.gs` (Nuova versione del deployment) e provare sul telefono
+- [x] **Sposta**: Bilanci API aggiornato dall'utente con il nuovo `backend/Code.gs` (Nuova versione del deployment, 12/12/2026)
+- [ ] **Sposta**: prova sul telefono (spostamento nuovo, modifica, filtri, riga nel foglio)
 
 ### 6. Migliorie richieste il 12/12/2026
 - [x] **Movimenti, filtro categorie**: nella tendina "Tutte le categorie" aggiungere le voci **"Tutte le spese"** e **"Tutte le entrate"**. Le categorie sotto restano come oggi (scelta dell'utente)
