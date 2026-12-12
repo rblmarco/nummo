@@ -7,10 +7,10 @@ Ultimo aggiornamento: 12/12/2026
 ## Da dove riprendere
 
 1. **Su un altro PC**: `git pull` (o clona il repo). Indirizzo e chiave di Bilanci API non sono nel repo: tienili a portata (URL `/exec` del deployment e `API_KEY` dalle proprietà dello script).
-2. **App pubblicata** su GitHub Pages e collegata a Bilanci API (foglio `Dati nummo (prova)`). Su un nuovo dispositivo: aprire l'app e compilare il pannello Collegamento.
+2. **App pubblicata** su GitHub Pages e collegata a Bilanci API (foglio `Dati nummo`, che legge anche la dashboard). Su un nuovo dispositivo: aprire l'app e compilare il pannello Collegamento.
 3. **Modificare `pages.yml`** richiede un token GitHub con il permesso Workflows (fine-grained) o `workflow` (classic).
-4. **In corso**: prova in parallelo a 1Money (nummo scrive in `Dati nummo (prova)`).
-5. **Giorno di cambio**: ultimo import da 1Money in `Dati 1Money`; `assegnaID()`; proprietà `SHEET_NAME` = `Dati 1Money` (Nuova versione del deployment); nella dashboard `FOGLIO_DATI` = `Dati 1Money` (dall'11/12/2026 legge `Dati nummo (prova)`; il filtro sulle date future c'è già).
+4. **In corso**: l'utente aggiorna ancora 1Money in parallelo, per conto suo; il foglio di riferimento è già `Dati nummo`.
+5. **Cambio**: di fatto già avvenuto l'11/12/2026 (la dashboard legge il foglio di nummo, che ha tutto lo storico). Il 12/12/2026 il foglio è stato rinominato da `Dati nummo (prova)` a `Dati nummo` (proprietà `SHEET_NAME` di Bilanci API e `FOGLIO_DATI` della dashboard). `Dati 1Money` resta come archivio.
 
 ## Fatto
 
@@ -57,7 +57,8 @@ Ultimo aggiornamento: 12/12/2026
 - [x] Movimenti: filtro per sottocategoria, oltre a quello per categoria (fatto anche nella dashboard) (provato solo con un Bilanci API finto)
 - [x] Prova sul telefono del filtro per sottocategoria
 - [ ] Prova in parallelo a 1Money per qualche giorno (iniziata)
-- [ ] Giorno di cambio: ultimo import da 1Money, poi solo nummo
+- [x] Cambio: la dashboard legge il foglio di nummo dall'11/12/2026; il 12/12/2026 il foglio è rinominato `Dati nummo`. Non serve un ultimo import da 1Money
+- [ ] Rinomina del foglio: l'utente rinomina la scheda in `Dati nummo`, imposta `SHEET_NAME` = `Dati nummo` in Bilanci API e pubblica la dashboard con `FOGLIO_DATI` = `Dati nummo`
 - [ ] **Tag `#solobeni`** (da valutare più avanti): in `Dati 1Money` arriveranno righe dei veicoli dal 2011 al 2019 con `#solobeni`, aggiunte solo per la tab Beni della dashboard. Nella dashboard sono escluse da tutte le altre tab e dal saldo di Movimenti. nummo oggi non le distingue: decidere se escluderle da anello e totali (e come mostrarle in Movimenti)
 
 ### 5. Dopo l'app principale
@@ -110,10 +111,12 @@ Ultimo aggiornamento: 12/12/2026
 | 26/11/2026 | Con il Mac collegato commit e push li fa l'utente con Fork; senza Mac Claude fa commit e push direttamente su `main` |
 | 25/11/2026 | Investimenti: si registreranno in nummo come trasferimenti (voce "Sposta"), come in 1Money; sostituisce "niente trasferimenti tra conti" del 24/11. Si fa dopo la fine dell'app principale |
 | 30/11/2026 | Movimenti: filtro Sottocategoria come chip a parte, visibile solo dopo aver scelto una categoria e azzerato al cambio di categoria; propone le sottocategorie attive, "Nessuna" (movimenti senza sottocategoria) e quelle non più attive presenti nel periodo. Approvato dall'utente con un'anteprima interattiva |
+| 12/12/2026 | Foglio dei movimenti rinominato `Dati nummo` (era `Dati nummo (prova)`): è il foglio definitivo, letto da nummo e dalla dashboard; `Dati 1Money` resta come archivio |
 | 12/12/2026 | Sposta: conti del foglio Conti (Liquidità → Investimento breve termine, Investimento lungo termine, Previdenza fondi aperti); il PAC si registra come una cifra unica verso il lungo termine; in Inserisci i conti con quanto spostato nel periodo (netto) e l'anello "Spostati da Liquidità", senza Liquidità (niente saldo di partenza; il disinvestimento resta un'entrata con guadagno o perdita); in Movimenti icona blu, senza segno, fuori dai totali; filtro "Tutti gli spostamenti" più il gruppo Spostamenti per conto. Storico di 1Money in una fase 2 |
 
 ## Registro
 
+- **12/12/2026** – Deciso di rinominare il foglio dei movimenti da `Dati nummo (prova)` a `Dati nummo`: il cambio da 1Money è già avvenuto (la dashboard legge il foglio di nummo). Bilanci API non cambia codice, basta la proprietà `SHEET_NAME`; la dashboard ha un nuovo `Code.gs` con `FOGLIO_DATI` = `Dati nummo`. Aggiornati `README-BE.md`, `README-FE.md`, `CLAUDE.md`.
 - **12/12/2026** – Sposta, fase 1: terza voce dell'interruttore in Inserisci (`renderSposta()`), pannello Sposta con selettori Da / A (`apriSposta()`), righe e filtri in Movimenti (`htmlRigaSposta()`, `stato.filtri.contoA`), spostamenti fuori dai totali (`segnato()`, `totaleGruppo()`); `VERSIONE_APP` 12/12/2026 · 2. Bilanci API (`backend/Code.gs`) legge e scrive le righe `Trasferimento` (per ora legge solo quelle con `FONTE` = `app`): **da incollare nel progetto Apps Script con Nuova versione del deployment**. Aggiornati `docs/overview_funzionale.md` e `docs/design_v3.md`. Provato in Chrome headless a 412×892 con un Bilanci API finto: conti e anello con il netto del periodo, salvataggio (riga con `tipo` Trasferimento, `conto`, `contoA`), riga in Movimenti fuori dal totale del giorno, filtri, modifica. Non provato con il vero Bilanci API né sul telefono.
 - **12/12/2026** – Icona della dashboard Bilanci senza quadrato scuro: disco tondo con anello e barre, sfondo trasparente (`frontend/icons/bilanci-512.png`, `bilanci-192.png`, `bilanci-favicon-32.png`, stessi nomi). La dashboard la prende da sola dall'indirizzo di GitHub Pages, senza modifiche a `Code.gs`.
 - **12/12/2026** – Movimenti: voci "Tutte le spese" e "Tutte le entrate" nel filtro categorie (`stato.filtri.tipo`) e ultimo movimento inserito in cima al giorno (`applicaCoda()` e `confermaInLocale()` in `frontend/app.js`); `VERSIONE_APP` 12/12/2026 · 1; aggiornato `docs/overview_funzionale.md`. Provato in Chrome headless a 412×892 con un Bilanci API finto: nuova spesa in cima al giorno sia confermata sia in attesa (prima finiva in fondo), filtri spese / entrate / categoria corretti.

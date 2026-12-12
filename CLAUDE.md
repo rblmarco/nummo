@@ -41,7 +41,7 @@ docs/                   specifiche (vedi sopra)
 - `doGet(e)`: `action=ping` (stato e foglio in uso); `action=bootstrap` restituisce JSON con categorie attive, conti, tag e movimenti degli ultimi 3 mesi più quelli futuri; `action=mese` (`ym=AAAA-MM`) e `action=periodo` (`da`, `a` in `AAAA-MM-GG`) i movimenti dei periodi più vecchi.
 - `doPost(e)`: corpo JSON in `text/plain` (evita il preflight CORS) con `key` e una lista di operazioni `add` / `update` / `delete` identificate da ID. Usa `LockService`; un `add` con ID già presente non duplica.
 - Ogni risposta: `ContentService` JSON con `ok` ed eventuale `error`.
-- Scrive in "Dati 1Money" con le stesse colonne del CSV di 1Money più `ID`, `INSERITO_IL`, `FONTE` (`app`), `MODIFICATO_IL`. Formato esatto (data `dd/mm/yy`, importo positivo con punto decimale, riga inserita in cima come testo) in `docs/overview_funzionale.md`, sezione Fogli e struttura dati. Il foglio di destinazione è nella proprietà `SHEET_NAME`: durante la prova "Dati nummo (prova)", poi "Dati 1Money".
+- Scrive in "Dati 1Money" con le stesse colonne del CSV di 1Money più `ID`, `INSERITO_IL`, `FONTE` (`app`), `MODIFICATO_IL`. Formato esatto (data `dd/mm/yy`, importo positivo con punto decimale, riga inserita in cima come testo) in `docs/overview_funzionale.md`, sezione Fogli e struttura dati. Il foglio di destinazione è nella proprietà `SHEET_NAME`: "Dati nummo" (rinominato dal 12/12/2026, prima "Dati nummo (prova)"), lo stesso che legge la dashboard (`FOGLIO_DATI`).
 - Fogli di configurazione: Categorie, Conti, Tag (colonne in `docs/overview_funzionale.md`). Includi una funzione `setupFogli()` da lanciare una volta che li crea e li compila dallo schema, e una `assegnaID()` che dà un ID alle righe storiche senza.
 
 ## Frontend

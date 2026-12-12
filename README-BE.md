@@ -9,7 +9,7 @@ Backend della web app nummo (`backend/Code.gs`): un progetto Apps Script **separ
 3. Dal menu delle funzioni in alto scegli **`generaChiave`** e premi **Esegui**. Autorizza lo script, poi apri il **Registro di esecuzione** e copia la chiave.
 4. **Impostazioni progetto** (ingranaggio) → **Proprietà script** → aggiungi:
    - `SHEET_ID`: l'ID del Google Sheet, cioè la parte dell'indirizzo tra `/d/` e `/edit`;
-   - `SHEET_NAME`: `Dati nummo (prova)`;
+   - `SHEET_NAME`: `Dati nummo` (il foglio dei movimenti; fino al 12/12/2026 si chiamava `Dati nummo (prova)`, il nome con cui lo crea `setupFogli`);
    - `API_KEY`: la chiave del punto 3.
 5. Esegui **`setupFogli`**. Nel foglio compaiono quattro schede nuove: Categorie, Conti, Tag e Dati nummo (prova). Le schede che esistono già non vengono toccate.
 6. Nel foglio, completa a mano:
@@ -22,7 +22,7 @@ Backend della web app nummo (`backend/Code.gs`): un progetto Apps Script **separ
 
 ## Prova rapida
 
-Apri nel browser `<URL>/exec?action=ping&key=<CHIAVE>`. Deve rispondere con `{"ok":true,"ping":"ok","foglio":"Dati nummo (prova)"}`.
+Apri nel browser `<URL>/exec?action=ping&key=<CHIAVE>`. Deve rispondere con `{"ok":true,"ping":"ok","foglio":"Dati nummo"}`.
 
 ## Dopo ogni modifica al codice
 

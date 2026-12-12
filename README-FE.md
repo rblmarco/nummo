@@ -18,7 +18,7 @@ Prima di iniziare deve essere già pronto Bilanci API (vedi `README-BE.md`): ser
    - **Indirizzo di Bilanci API**: l'URL del deployment che termina con `/exec`;
    - **Chiave segreta**: il valore di `API_KEY`;
    - **Indirizzo della dashboard** (facoltativo): serve al link "Apri la dashboard".
-3. Premi **Prova**: deve comparire "Collegato" con il nome del foglio in uso (durante la prova `Dati nummo (prova)`).
+3. Premi **Prova**: deve comparire "Collegato" con il nome del foglio in uso (`Dati nummo`).
 4. Premi **Salva**: l'app scarica categorie, conti, tag e movimenti recenti.
 5. In **Impostazioni** controlla che "Bilanci API" sia **Collegato** e che i numeri di Categorie e di Conti e tag corrispondano al foglio.
 
