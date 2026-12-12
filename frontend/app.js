@@ -8,7 +8,7 @@
   'use strict';
 
   /** Versione dell'app mostrata in Impostazioni: si aggiorna a ogni consegna, serve a vedere se il telefono ha l'ultima */
-  const VERSIONE_APP = '12/12/2026 · 1';
+  const VERSIONE_APP = '12/12/2026 · 2';
 
   /* ---------- Service worker: uso offline e aggiornamento automatico (sw.js) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -190,7 +190,7 @@
     periodi: {},           // movimenti dei periodi fuori dal bootstrap: { chiave: [..] | 'carico' | { errore } }
     periodo: leggiPeriodo(), // periodo mostrato in Inserisci e Movimenti: { tipo, da, a } (date AAAA-MM-GG)
     tipo: 'Spesa',         // interruttore Spesa / Entrata
-    filtri: { tipo: null, cat: null, sub: null, conto: null, testo: '' }, // filtri di Movimenti (tipo: 'Spesa' / 'Entrata' = tutte le spese / entrate; sub: sottocategoria, '' = senza sottocategoria)
+    filtri: { tipo: null, contoA: null, cat: null, sub: null, conto: null, testo: '' }, // filtri di Movimenti (tipo: 'Spesa' / 'Entrata' / 'Trasferimento' = tutte le spese / entrate / tutti gli spostamenti; contoA: spostamenti verso quel conto; sub: sottocategoria, '' = senza sottocategoria)
     tab: 'impostazioni'
   };
 
@@ -304,6 +304,31 @@
     if (!stato.dati) return [];
     return stato.dati.conti.filter(function (c) { return c.tipo === 'Spesa'; })
       .sort(function (a, b) { return a.ordine - b.ordine; });
+  }
+
+  /** Conti di arrivo degli spostamenti: tutti i conti attivi che non sono di spesa, nell'ordine del foglio */
+  function contiInvestimento() {
+    if (!stato.dati) return [];
+    return stato.dati.conti.filter(function (c) { return c.tipo !== 'Spesa'; })
+      .sort(function (a, b) { return a.ordine - b.ordine; });
+  }
+
+  /** Tutti i conti attivi: prima quelli di spesa, poi gli altri, nell'ordine del foglio */
+  function contiTutti() { return contiSpesa().concat(contiInvestimento()); }
+
+  /**
+   * Icona e colore di un conto (il foglio Conti non ha queste colonne): dal nome, poi dal tipo.
+   * Liquidità e conti di spesa: portafoglio rosa come nel pannello Nuova spesa.
+   */
+  function stileConto(nome) {
+    const c = ((stato.dati && stato.dati.conti) || []).find(function (x) { return x.nome === nome; });
+    const n = String(nome || '').toLowerCase();
+    if (c && c.tipo === 'Spesa') return { icona: 'account_balance_wallet', colore: COLORE_CONTO };
+    if (/breve/.test(n)) return { icona: 'savings', colore: '#7FD3F2' };
+    if (/lungo/.test(n)) return { icona: 'trending_up', colore: '#94A6FF' };
+    if (/previd|pension/.test(n) || (c && c.tipo === 'Pensione')) return { icona: 'beach_access', colore: '#FFB86F' };
+    if (!c) return { icona: 'account_balance', colore: '#8E8E93' };
+    return { icona: 'account_balance', colore: '#82B2FF' };
   }
 
   function contoPredefinito() {
@@ -721,7 +746,7 @@
 
   function renderInserisci() {
     const d = stato.dati;
-    const titolo = stato.tipo === 'Entrata' ? 'Entrate' : 'Spese';
+    const titolo = stato.tipo === 'Sposta' ? 'Sposta' : stato.tipo === 'Entrata' ? 'Entrate' : 'Spese';
     const testa = '<div class="testa"><h1 class="titolo">' + titolo + '</h1>' + (configurato(stato.config) ? capsulaSync() : '') + '</div>';
     if (!configurato(stato.config) || !d) {
       const corpo = !configurato(stato.config)
@@ -734,6 +759,7 @@
     const per = stato.periodo;
     const movs = statoPeriodo(per);
     const pronti = Array.isArray(movs);
+    if (stato.tipo === 'Sposta') { renderSposta(testa, per, movs); return; }
 
     // Totali del mese per tipo e per categoria
     const tot = { Spesa: 0, Entrata: 0 };
@@ -778,11 +804,7 @@
       '<div class="mese">' +
         rigaPeriodo(per) +
       '</div>' +
-      '<div class="segmentato vetro-leggero" role="tablist">' +
-        ['Spesa', 'Entrata'].map(function (t) {
-          return '<button type="button" role="tab" data-azione="tipo" data-tipo="' + t + '" aria-selected="' + (stato.tipo === t) + '"' + (stato.tipo === t ? ' class="attivo"' : '') + '>' + t + '</button>';
-        }).join('') +
-      '</div></div>' +
+      htmlSegmentato() + '</div>' +
       '<div class="scorre"><div class="cornice">' + celle +
         '<div class="anello">' + anello(segmenti, tot[stato.tipo]) + '<div class="anello-centro" role="button" tabindex="0" data-azione="scambia-tipo" aria-label="Passa a ' + (stato.tipo === 'Entrata' ? 'Spesa' : 'Entrata') + '">' + centro + '</div></div>' +
       '</div>' +
@@ -810,7 +832,8 @@
     const dec = String(Math.round((a - intero) * 100)).padStart(2, '0');
     return (n < 0 ? '−' : '+') + String(intero).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + dec + ' €';
   }
-  function segnato(m) { return m.tipo === 'Entrata' ? m.importo : -m.importo; }
+  /** Importo con il segno per i totali: gli spostamenti non contano (restano soldi tuoi) */
+  function segnato(m) { return m.tipo === 'Trasferimento' ? 0 : m.tipo === 'Entrata' ? m.importo : -m.importo; }
 
   /** Applica ricerca e filtri di tipo (tutte le spese / entrate), categoria, sottocategoria e conto */
   function filtra(lista) {
@@ -818,6 +841,7 @@
     const q = f.testo.trim().toLowerCase();
     return lista.filter(function (m) {
       if (f.tipo && m.tipo !== f.tipo) return false;
+      if (f.contoA && (m.tipo !== 'Trasferimento' || m.contoA !== f.contoA)) return false;
       if (f.cat && m.categoria !== f.cat) return false;
       if (f.cat && f.sub !== null && (m.sottocategoria || '') !== f.sub) return false;
       if (f.conto && m.conto !== f.conto) return false;
@@ -827,6 +851,7 @@
   }
 
   function htmlRigaMov(m, futura) {
+    if (m.tipo === 'Trasferimento') return htmlRigaSposta(m, futura);
     const info = {};
     ['Spesa', 'Entrata'].forEach(function (t) { macroCategorie(t).forEach(function (c) { info[t + '|' + c.nome] = c; }); });
     const c = info[m.tipo + '|' + m.categoria];
@@ -856,9 +881,39 @@
       '</button></div>';
   }
 
+  /** Stato a destra della riga: data futura, in attesa o inviato */
+  function htmlStatoMov(m, futura) {
+    if (futura) return '<span class="mov-stato futuro"><span class="ms" aria-hidden="true">event</span>' + esc(etichettaData(m.data).replace(/^(Oggi|Ieri|Domani), /, '').toLowerCase()) + '</span>';
+    if (m.inAttesa) return '<span class="mov-stato attesa"><span class="ms" aria-hidden="true">schedule</span>in attesa</span>';
+    return '<span class="mov-stato"><span class="ms" aria-hidden="true">cloud_done</span></span>';
+  }
+
+  /** Riga di uno spostamento: icona blu, "Da → A", importo grigio senza segno (fuori dai totali) */
+  function htmlRigaSposta(m, futura) {
+    const titolo = String(m.nota || '').trim() || m.contoA;
+    const modificabile = !!m.id;
+    return '<div class="mov-scorre' + (modificabile ? '' : ' senza-id') + '" data-id="' + esc(m.id || '') + '">' +
+      (modificabile ? '<div class="mov-azioni">' +
+        '<button type="button" class="mov-az duplica" data-azione="duplica" data-id="' + esc(m.id) + '"><span class="ms" aria-hidden="true">content_copy</span>Duplica</button>' +
+        '<button type="button" class="mov-az elimina" data-azione="elimina" data-id="' + esc(m.id) + '"><span class="ms" aria-hidden="true">delete</span><span class="mov-az-testo">Elimina</span></button>' +
+      '</div>' : '') +
+      '<button type="button" class="mov-riga' + (futura ? ' futura' : '') + '" data-azione="modifica" data-id="' + esc(m.id || '') + '">' +
+        '<span class="mov-icona" style="background:' + tinta(COLORE_SPOSTA, futura ? .084 : .108) + ';border-color:' + tinta(COLORE_SPOSTA, .14) + '"><span class="ms f" aria-hidden="true" style="color:' + COLORE_SPOSTA + '">swap_horiz</span></span>' +
+        '<span class="mov-testo"><span class="mov-titolo"><span class="mov-titolo-t">' + esc(titolo) + '</span></span>' +
+          '<span class="mov-sotto">' + esc(m.conto + ' → ' + m.contoA) + '</span></span>' +
+        '<span class="mov-destra"><span class="mov-importo sposta">' + euroSegno(m.importo).slice(1) + '</span>' + htmlStatoMov(m, futura) + '</span>' +
+      '</button></div>';
+  }
+
   function htmlGruppo(titolo, totale, righe, classe, iconaTitolo) {
-    return '<div class="giorno-testa"><span>' + (iconaTitolo ? '<span class="ms" aria-hidden="true">' + iconaTitolo + '</span>' : '') + esc(titolo) + '</span><span>' + euroSegno(totale) + '</span></div>' +
+    return '<div class="giorno-testa"><span>' + (iconaTitolo ? '<span class="ms" aria-hidden="true">' + iconaTitolo + '</span>' : '') + esc(titolo) + '</span><span>' + (totale === null ? '' : euroSegno(totale)) + '</span></div>' +
       '<div class="mov-gruppo ' + classe + '">' + righe + '</div>';
+  }
+
+  /** Totale di un gruppo di righe; null se ci sono solo spostamenti (nessun totale da mostrare) */
+  function totaleGruppo(lista) {
+    if (lista.every(function (m) { return m.tipo === 'Trasferimento'; })) return null;
+    return lista.reduce(function (t, m) { return t + segnato(m); }, 0);
   }
 
   const BLOCCO_RIGHE = 300;
@@ -887,7 +942,7 @@
     if (per.a >= isoOggi()) {
       const fut = filtra(movimentiDivisi().inProgramma).sort(function (a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : 0; });
       if (fut.length) {
-        const tot = fut.reduce(function (t, m) { return t + segnato(m); }, 0);
+        const tot = totaleGruppo(fut);
         html += htmlGruppo('In programma', tot, fut.map(function (m) { return htmlRigaMov(m, true); }).join(''), 'programma', 'event_upcoming') +
           '<span class="mov-nota">Non entrano nei totali fino al giorno indicato.</span>';
       }
@@ -907,14 +962,14 @@
       let righe = 0, tagliato = false;
       giorni.some(function (g) {
         if (righe >= limiteRighe) { tagliato = true; return true; }
-        const tot = g.m.reduce(function (t, m) { return t + segnato(m); }, 0);
+        const tot = totaleGruppo(g.m);
         html += htmlGruppo(titoloGiorno(g.data), tot, g.m.map(function (m) { return htmlRigaMov(m, false); }).join(''), 'vetro');
         righe += g.m.length;
         return false;
       });
       if (tagliato) html += '<div class="riga-pulsante"><button type="button" class="pulsante vetro-leggero" data-azione="mostra-altri">Mostra altri movimenti (' + (lista.length - righe) + ')</button></div>';
       if (!giorni.length) {
-        const filtrato = stato.filtri.tipo || stato.filtri.cat || stato.filtri.sub !== null || stato.filtri.conto || stato.filtri.testo.trim();
+        const filtrato = stato.filtri.tipo || stato.filtri.contoA || stato.filtri.cat || stato.filtri.sub !== null || stato.filtri.conto || stato.filtri.testo.trim();
         html += '<div class="segnaposto vetro">' + (filtrato ? 'Nessun movimento con questi filtri.' : 'Nessun movimento in questo periodo.') + '</div>';
       } else {
         html += '<p class="suggerimento">Tocca per modificare · scorri per duplicare o eliminare</p>';
@@ -947,7 +1002,7 @@
     }
     document.getElementById('mov-filtri').innerHTML =
       chipFiltro('periodo', etichettaPeriodo(stato.periodo), true) +
-      chipFiltro('filtro-cat', f.tipo ? (f.tipo === 'Spesa' ? 'Tutte le spese' : 'Tutte le entrate') : (f.cat || 'Categoria'), !!(f.cat || f.tipo)) +
+      chipFiltro('filtro-cat', f.tipo ? ({ Spesa: 'Tutte le spese', Entrata: 'Tutte le entrate', Trasferimento: 'Tutti gli spostamenti' })[f.tipo] : (f.contoA || f.cat || 'Categoria'), !!(f.cat || f.tipo || f.contoA)) +
       // la sottocategoria si sceglie solo dopo la categoria
       (f.cat ? chipFiltro('filtro-sub', f.sub === null ? 'Sottocategoria' : (f.sub || 'Nessuna'), f.sub !== null) : '') +
       chipFiltro('filtro-conto', f.conto || 'Conto', !!f.conto);
@@ -973,15 +1028,20 @@
 
   function apriFiltroCat() {
     const f0 = stato.filtri;
-    let html = '<div class="lista vetro">' + voceScelta('scegli-cat', '', 'Tutte le categorie', null, !f0.cat && !f0.tipo) +
+    let html = '<div class="lista vetro">' + voceScelta('scegli-cat', '', 'Tutte le categorie', null, !f0.cat && !f0.tipo && !f0.contoA) +
       voceScelta('scegli-cat', '*Spesa', 'Tutte le spese', null, f0.tipo === 'Spesa') +
-      voceScelta('scegli-cat', '*Entrata', 'Tutte le entrate', null, f0.tipo === 'Entrata') + '</div>';
+      voceScelta('scegli-cat', '*Entrata', 'Tutte le entrate', null, f0.tipo === 'Entrata') +
+      voceScelta('scegli-cat', '*Trasferimento', 'Tutti gli spostamenti', null, f0.tipo === 'Trasferimento') + '</div>';
     ['Spesa', 'Entrata'].forEach(function (t) {
       const ms = macroCategorie(t);
       if (!ms.length) return;
       html += '<span class="gruppo-titolo">' + (t === 'Spesa' ? 'Spese' : 'Entrate') + '</span><div class="lista vetro">' +
         ms.map(function (c) { return voceScelta('scegli-cat', c.nome, c.nome, null, stato.filtri.cat === c.nome); }).join('') + '</div>';
     });
+    // Spostamenti per conto di arrivo ("a:" davanti al nome, per non confonderli con le categorie)
+    const ci = contiInvestimento();
+    if (ci.length) html += '<span class="gruppo-titolo">Spostamenti</span><div class="lista vetro">' +
+      ci.map(function (c) { return voceScelta('scegli-cat', 'a:' + c.nome, c.nome, null, f0.contoA === c.nome); }).join('') + '</div>';
     apriPannello(testaPannello('category', 'Categoria') + '<div>' + html + '</div>');
   }
 
@@ -1328,6 +1388,7 @@
   /* ---------- Pannello Nuova spesa / Nuova entrata ---------- */
 
   const COLORE_CONTO = '#F0ABFC';
+  const COLORE_SPOSTA = '#82B2FF'; // spostamenti tra conti (voce Sposta)
   const OPERATORI = '+−×÷';
   let ns = null; // stato del pannello aperto
 
@@ -1400,6 +1461,8 @@
 
   /** Voci del selettore: sottocategorie (null = "Nessuna"), conti o categorie */
   function listaSelettore(chi) {
+    if (chi === 'da') return ns.contiDa;
+    if (chi === 'a') return ns.contiA;
     if (chi === 'sub') return ns.subs.map(function (x) { return x == null ? 'Nessuna' : x; });
     if (chi === 'conto') return ns.conti.map(function (c) { return c.nome; });
     return ns.cats.map(function (c) { return c.nome; });
@@ -1407,11 +1470,13 @@
 
   function htmlSelettore(chi) {
     const lista = listaSelettore(chi);
-    const i = chi === 'sub' ? ns.subIdx : chi === 'conto' ? ns.contoIdx : ns.catIdx;
-    const cat = ns.cats[ns.catIdx];
-    const col = chi === 'conto' ? COLORE_CONTO : (cat.colore || '#FFFFFF');
-    const icona = chi === 'conto' ? 'account_balance_wallet' : (cat.icona || 'category');
-    const etichetta = { sub: 'Sottocategoria', conto: 'Conto', cat: 'Categoria' }[chi];
+    const conti = chi === 'da' || chi === 'a';
+    const i = chi === 'da' ? ns.daIdx : chi === 'a' ? ns.aIdx : chi === 'sub' ? ns.subIdx : chi === 'conto' ? ns.contoIdx : ns.catIdx;
+    const cat = conti ? null : ns.cats[ns.catIdx];
+    const stc = conti ? stileConto(lista[i]) : null;
+    const col = conti ? stc.colore : chi === 'conto' ? COLORE_CONTO : (cat.colore || '#FFFFFF');
+    const icona = conti ? stc.icona : chi === 'conto' ? 'account_balance_wallet' : (cat.icona || 'category');
+    const etichetta = { sub: 'Sottocategoria', conto: 'Conto', cat: 'Categoria', da: 'Da', a: 'A' }[chi];
     const v = vociSelettore(lista.length, i);
     const lato = function (k, passo, livello) {
       return k == null ? '' : '<button type="button" class="sel-lato l' + livello + ' vetro-leggero" data-azione="scorri" data-sel="' + chi + '" data-passo="' + passo + '" tabindex="-1">' + esc(lista[k]) + '</button>';
@@ -1455,6 +1520,8 @@
     if (n < 2) return;
     const giro = function (i) { return ((i + passo) % n + n) % n; };
     if (chi === 'sub') ns.subIdx = giro(ns.subIdx);
+    else if (chi === 'da') ns.daIdx = giro(ns.daIdx);
+    else if (chi === 'a') ns.aIdx = giro(ns.aIdx);
     else if (chi === 'conto') ns.contoIdx = giro(ns.contoIdx);
     else {
       ns.catIdx = giro(ns.catIdx);
@@ -1500,6 +1567,65 @@
   }
 
   /** Pannello per una spesa nuova da Inserisci */
+  /** Interruttore Spesa / Entrata / Sposta */
+  function htmlSegmentato() {
+    return '<div class="segmentato vetro-leggero" role="tablist">' +
+      ['Spesa', 'Entrata', 'Sposta'].map(function (t) {
+        return '<button type="button" role="tab" data-azione="tipo" data-tipo="' + t + '" aria-selected="' + (stato.tipo === t) + '"' + (stato.tipo === t ? ' class="attivo"' : '') + '>' + t + '</button>';
+      }).join('') + '</div>';
+  }
+
+  /**
+   * Inserisci con "Sposta": in alto i conti di investimento con quanto ci hai spostato nel periodo
+   * (al netto di quello che ne è uscito), al centro l'anello con il totale spostato da Liquidità.
+   */
+  function renderSposta(testa, per, movs) {
+    const pronti = Array.isArray(movs);
+    const conti = contiInvestimento();
+    const netto = {};
+    if (pronti) movs.forEach(function (m) {
+      if (m.tipo !== 'Trasferimento') return;
+      netto[m.contoA] = (netto[m.contoA] || 0) + m.importo;
+      netto[m.conto] = (netto[m.conto] || 0) - m.importo;
+    });
+    const n = conti.length;
+    const largo = n <= 4 ? 12 / Math.max(n, 1) : 3; // colonne su 12
+    let totale = 0;
+    const segmenti = [];
+    const celle = conti.map(function (c, i) {
+      const v = Math.round((netto[c.nome] || 0) * 100) / 100;
+      totale += v;
+      const st = stileConto(c.nome);
+      if (v > 0) segmenti.push({ nome: c.nome, valore: v, colore: st.colore });
+      const riga = n <= 4 ? 1 : (i < 4 ? 1 : 4 + Math.floor((i - 4) / 4));
+      const col = n <= 4 ? 1 + i * largo : 1 + (i % 4) * 3;
+      return '<button type="button" class="cella" data-azione="nuovo-sposta" data-conto="' + esc(c.nome) + '" style="grid-row:' + riga + ';grid-column:' + col + ' / span ' + largo + '">' +
+        '<span class="cella-icona" style="background:' + tinta(st.colore, .132) + ';border-color:' + tinta(st.colore, .14) + '"><span class="ms f" aria-hidden="true" style="color:' + esc(st.colore) + '">' + esc(st.icona) + '</span></span>' +
+        '<span class="cella-nome">' + esc(c.nome) + '</span>' +
+        '<span class="cella-importo" style="color:' + (v ? esc(st.colore) : 'var(--t3)') + '">' + (pronti ? euro(v) : '…') + '</span>' +
+        '</button>';
+    }).join('');
+    totale = Math.round(totale * 100) / 100;
+    let centro;
+    if (pronti) {
+      centro = '<span class="anello-etichetta">Spostati</span><span class="anello-totale">' + euro(totale) + '</span>' +
+        '<span class="anello-altro">da ' + esc((contoPredefinito() || { nome: 'Liquidità' }).nome) + '</span>';
+    } else if (movs && movs.errore) {
+      centro = '<span class="anello-etichetta">Periodo non disponibile</span><span class="anello-altro">' + esc(messaggioPeriodo(movs.errore)) + '</span>' +
+        '<button type="button" class="riprova" data-azione="riprova-periodo">Riprova</button>';
+    } else {
+      centro = '<span class="anello-etichetta">Carico il periodo…</span>';
+    }
+    const corpo = n
+      ? '<div class="cornice cornice-conti">' + celle +
+          '<div class="anello">' + anello(segmenti, segmenti.reduce(function (t, g) { return t + g.valore; }, 0)) +
+          '<div class="anello-centro" role="button" tabindex="0" data-azione="scambia-tipo" aria-label="Passa a Spesa">' + centro + '</div></div>' +
+        '</div><p class="suggerimento">Tocca un conto per spostare soldi</p>'
+      : '<div class="segnaposto vetro">Nel foglio <strong>Conti</strong> non ci sono conti di investimento attivi: aggiungili (Tipo diverso da Spesa) e aggiorna dal foglio.</div>';
+    $('#s-inserisci').innerHTML = '<div class="testata">' + testa + '<div class="mese">' + rigaPeriodo(per) + '</div>' + htmlSegmentato() + '</div>' +
+      '<div class="scorre">' + corpo + '</div>';
+  }
+
   function apriNuovo(nomeCat) {
     // Data proposta: oggi se il periodo mostrato contiene oggi, altrimenti il suo ultimo giorno
     const per = stato.periodo;
@@ -1580,6 +1706,62 @@
     renderData();
   }
 
+  /** Pannello Sposta da Inserisci: da Liquidità (conto predefinito) verso il conto toccato */
+  function apriNuovoSposta(contoA) {
+    const per = stato.periodo;
+    const data = contieneOggi(per) || per.a > isoOggi() ? isoOggi() : per.a;
+    apriSposta({ modo: 'nuovo', contoA: contoA, data: data });
+  }
+
+  /**
+   * Pannello di uno spostamento tra conti (riga Trasferimento nel foglio).
+   * o.modo: 'nuovo' (con o.contoA), 'modifica' o 'duplica' (con o.mov). Niente categoria né tag.
+   */
+  function apriSposta(o) {
+    const mov = o.mov || null;
+    const nomi = contiTutti().map(function (c) { return c.nome; });
+    const da = nomi.slice(), a = nomi.slice();
+    // conti non più attivi del movimento: restano scelti finché non li cambi
+    if (mov && mov.conto && da.indexOf(mov.conto) < 0) da.unshift(mov.conto);
+    if (mov && mov.contoA && a.indexOf(mov.contoA) < 0) a.unshift(mov.contoA);
+    const pred = contoPredefinito();
+    const daNome = mov ? mov.conto : (pred ? pred.nome : da[0]);
+    const aNome = mov ? mov.contoA : (o.contoA || (contiInvestimento()[0] || {}).nome);
+    ns = {
+      sposta: true, modo: o.modo, id: o.modo === 'modifica' ? mov.id : null, fonte: o.modo === 'modifica' ? (mov.fonte || null) : null,
+      tipo: 'Trasferimento', contiDa: da, contiA: a,
+      daIdx: Math.max(0, da.indexOf(daNome)), aIdx: Math.max(0, a.indexOf(aNome)),
+      expr: mov ? exprDa(mov.importo) : '', tag: new Set(),
+      data: o.modo === 'duplica' ? isoOggi() : (mov ? mov.data : o.data)
+    };
+    const tasti = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', ',', '0', 'canc', '+'];
+    const nomiOp = { '÷': 'Diviso', '×': 'Per', '−': 'Meno', '+': 'Più' };
+    apriPannello(
+      '<div class="pannello-testa">' +
+        '<span class="tondo" style="background:' + tinta(COLORE_SPOSTA, .132) + ';border:1px solid ' + tinta(COLORE_SPOSTA, .14) + '"><span class="ms f" aria-hidden="true" style="color:' + COLORE_SPOSTA + '">swap_horiz</span></span>' +
+        '<span class="nome"><span>Sposta</span>' + (o.modo === 'nuovo' ? '' : '<span class="nome-modo">' + (o.modo === 'modifica' ? 'Modifica' : 'Duplica') + '</span>') + '</span>' +
+        '<label class="capsula-data vetro-leggero" id="ns-data"><span class="ms" aria-hidden="true">calendar_today</span><span class="data-testo"></span>' +
+          '<input type="date" id="ns-data-input" value="' + ns.data + '" required></label>' +
+        '<button type="button" class="tondo vetro-leggero" data-azione="chiudi" aria-label="Chiudi"><span class="ms" aria-hidden="true">close</span></button>' +
+      '</div>' +
+      '<div class="sposta-conti">' + htmlSelettore('da') +
+        '<span class="sposta-freccia ms" aria-hidden="true">south</span>' + htmlSelettore('a') + '</div>' +
+      '<div class="importo" id="ns-importo" aria-live="polite"></div>' +
+      '<label class="campo vetro"><span class="ms" aria-hidden="true">edit_note</span><span class="sr">Nota</span>' +
+        '<input id="ns-nota" type="text" autocomplete="off" enterkeyhint="done" placeholder="Nota" value="' + esc(mov ? mov.nota || '' : '') + '"></label>' +
+      '<div class="tastierino">' + tasti.map(function (k) {
+        if (k === 'canc') return '<button type="button" class="tasto vetro-leggero" data-tasto="canc" aria-label="Cancella"><span class="ms" aria-hidden="true">backspace</span></button>';
+        const op = OPERATORI.indexOf(k) >= 0;
+        return '<button type="button" class="tasto ' + (op ? 'op' : 'vetro-leggero') + '" data-tasto="' + k + '"' + (op ? ' aria-label="' + nomiOp[k] + '"' : '') + '>' + k + '</button>';
+      }).join('') + '</div>' +
+      '<button type="button" class="pulsante pieno" data-azione="salva-movimento"><span class="ms" aria-hidden="true">check</span>' +
+        (o.modo === 'modifica' ? 'Salva modifiche' : 'Salva spostamento') + '</button>',
+      function () { ns = null; }
+    );
+    renderImporto();
+    renderData();
+  }
+
   async function azioneSalvaMovimento() {
     if (!ns) return;
     const importo = calcola(ns.expr);
@@ -1587,21 +1769,29 @@
       avviso(importo != null && importo < 0 ? "Il risultato è negativo: controlla l'operazione" : 'Inserisci un importo', true);
       return;
     }
-    if (!ns.conti.length) { avviso('Nessun conto di spesa attivo nel foglio Conti', true); return; }
     const testoNota = ($('#ns-nota').value || '').trim().replace(/\s+/g, ' ');
-    const tags = ((stato.dati && stato.dati.tag) || []).map(function (t) { return t.tag; }).filter(function (t) { return ns.tag.has(t); });
-    const cat = ns.cats[ns.catIdx];
-    const mov = {
-      data: ns.data,
-      tipo: ns.tipo,
-      conto: ns.conti[ns.contoIdx].nome,
-      categoria: cat.nome,
-      sottocategoria: ns.subs.length ? ns.subs[ns.subIdx] : null,
-      importo: importo,
-      nota: [testoNota].concat(tags).filter(Boolean).join(' ')
-    };
+    let mov;
+    if (ns.sposta) {
+      const da = ns.contiDa[ns.daIdx], a = ns.contiA[ns.aIdx];
+      if (!da || !a) { avviso('Nel foglio Conti mancano i conti per lo spostamento', true); return; }
+      if (da === a) { avviso('Scegli due conti diversi', true); return; }
+      mov = { data: ns.data, tipo: 'Trasferimento', conto: da, contoA: a, categoria: null, sottocategoria: null, importo: importo, nota: testoNota };
+    } else {
+      if (!ns.conti.length) { avviso('Nessun conto di spesa attivo nel foglio Conti', true); return; }
+      const tags = ((stato.dati && stato.dati.tag) || []).map(function (t) { return t.tag; }).filter(function (t) { return ns.tag.has(t); });
+      const cat = ns.cats[ns.catIdx];
+      mov = {
+        data: ns.data,
+        tipo: ns.tipo,
+        conto: ns.conti[ns.contoIdx].nome,
+        categoria: cat.nome,
+        sottocategoria: ns.subs.length ? ns.subs[ns.subIdx] : null,
+        importo: importo,
+        nota: [testoNota].concat(tags).filter(Boolean).join(' ')
+      };
+    }
     const futura = mov.data > isoOggi();
-    const cosa = mov.tipo === 'Entrata' ? 'Entrata' : 'Spesa';
+    const cosa = mov.tipo === 'Trasferimento' ? 'Spostamento' : mov.tipo === 'Entrata' ? 'Entrata' : 'Spesa';
     const modo = ns.modo, id = ns.id, fonte = ns.fonte;
     chiudiPannello();
     try {
@@ -1666,12 +1856,13 @@
       if (document.querySelector('.mov-scorre.aperta')) { chiudiRighe(); if (aperta) return; }
     }
     if (a === 'nuovo') apriNuovo(el.dataset.cat);
+    else if (a === 'nuovo-sposta') apriNuovoSposta(el.dataset.conto);
     else if (a === 'modifica') {
       const m = el.dataset.id ? trovaMovimento(el.dataset.id) : null;
-      if (m) apriMovimento({ modo: 'modifica', mov: m });
+      if (m) (m.tipo === 'Trasferimento' ? apriSposta : apriMovimento)({ modo: 'modifica', mov: m });
       else avviso('Movimento senza ID: si può modificare solo nel foglio', true);
     }
-    else if (a === 'duplica') { const m = trovaMovimento(el.dataset.id); chiudiRighe(); if (m) apriMovimento({ modo: 'duplica', mov: m }); }
+    else if (a === 'duplica') { const m = trovaMovimento(el.dataset.id); chiudiRighe(); if (m) (m.tipo === 'Trasferimento' ? apriSposta : apriMovimento)({ modo: 'duplica', mov: m }); }
     else if (a === 'elimina') {
       if (!el.classList.contains('conferma')) { el.classList.add('conferma'); el.querySelector('.mov-az-testo').textContent = 'Conferma'; }
       else eliminaMovimento(el.dataset.id);
@@ -1694,10 +1885,13 @@
         const k = a === 'scegli-cat' ? 'cat' : 'conto';
         let v = el.dataset.valore || null;
         if (k === 'cat') {
-          // "*Spesa" / "*Entrata" = tutte le spese / tutte le entrate: escludono la categoria
+          // "*Spesa" / "*Entrata" / "*Trasferimento" = tutte le spese / entrate / tutti gli spostamenti;
+          // "a:Conto" = spostamenti verso quel conto. Si escludono a vicenda con la categoria.
           const tipo = v && v.charAt(0) === '*' ? v.slice(1) : null;
-          if (tipo) v = null;
+          const contoA = v && v.slice(0, 2) === 'a:' ? v.slice(2) : null;
+          if (tipo || contoA) v = null;
           stato.filtri.tipo = tipo;
+          stato.filtri.contoA = contoA;
         }
         if (k === 'cat' && v !== stato.filtri.cat) stato.filtri.sub = null; // cambiando categoria si azzera la sottocategoria
         stato.filtri[k] = v;
@@ -1709,7 +1903,7 @@
       if (lista) lista.scrollTop = 0;
     }
     else if (a === 'tipo') { stato.tipo = el.dataset.tipo; render(); }
-    else if (a === 'scambia-tipo') { stato.tipo = stato.tipo === 'Entrata' ? 'Spesa' : 'Entrata'; render(); }
+    else if (a === 'scambia-tipo') { stato.tipo = stato.tipo === 'Spesa' ? 'Entrata' : 'Spesa'; render(); }
     else if (a === 'scorri') scorriSelettore(el.dataset.sel, +el.dataset.passo);
     else if (a === 'tag' && ns) {
       const t = el.dataset.tag;

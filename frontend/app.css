@@ -341,7 +341,7 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
 
 .segmentato {
   margin-top: 12px; height: 44px; border-radius: 22px; padding: 4px;
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
 }
 .segmentato button { border-radius: 18px; color: var(--t2); font: 500 14px/18px var(--font); }
 .segmentato button.attivo { background: rgba(255, 255, 255, .16); color: var(--t1); font-weight: 600; }
@@ -376,6 +376,8 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
 }
 .cella-importo { font: 600 12px/15px var(--font); white-space: nowrap; }
 
+.cornice-conti { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.cornice-conti .anello { grid-column: 4 / span 6; }
 .anello {
   grid-row: 2 / span 2; grid-column: 2 / span 2;
   position: relative;
@@ -597,6 +599,7 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
 .mov-destra { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 .mov-importo { font: 600 15px/20px var(--font); white-space: nowrap; }
 .mov-importo.entrata { color: var(--accento); }
+.mov-importo.sposta { color: var(--t2); } /* spostamenti: senza segno, fuori dai totali */
 .mov-stato { display: flex; align-items: center; gap: 3px; font: 500 11px/14px var(--font); color: var(--t3); }
 .mov-stato .ms { font-size: 14px; }
 .mov-stato.attesa { color: var(--attesa); }
@@ -656,3 +659,8 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
 .pannello.compattissimo .tasto { height: 40px; font-size: 22px; }
 .pannello.compattissimo .chip { height: 32px; }
 .pannello.compattissimo .pulsante.pieno { height: 48px; }
+
+/* Pannello Sposta: selettori Da / A con una freccia in mezzo; nomi dei conti lunghi */
+.sposta-conti { display: flex; flex-direction: column; }
+.sposta-conti .sel-centro { max-width: 340px; }
+.sposta-freccia { align-self: center; margin: -6px 0; font-size: 20px; color: var(--t3); }

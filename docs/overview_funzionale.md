@@ -41,6 +41,7 @@ Dashboard Apps Script di oggi – solo lettura, invariata
 - le righe nuove si inseriscono in cima (riga 2), come fa l'import, in formato testo (`@`);
 - `DATA` `dd/mm/yy` (es. `09/11/26`); `TIPOLOGIA` `Spesa` o `Entrata`; `DAL CONTO` il conto (Liquidità); `AL CONTO/ALLA CATEGORIA` `Macro (Sub)` oppure solo `Macro`;
 - `IMPORTO` sempre positivo, punto decimale e niente zeri finali (`11.5`, `36`); `VALUTA` `EUR`; `IMPORTO 2` uguale a `IMPORTO`; `VALUTA 2` `EUR`; `TAG` vuoto; `NOTE` con gli hashtag;
+- spostamenti (voce Sposta): `TIPOLOGIA` `Trasferimento`, `DAL CONTO` il conto di partenza (di solito Liquidità), `AL CONTO/ALLA CATEGORIA` il conto di arrivo, `NOTE` senza tag, nessuna categoria; Bilanci API per ora legge solo i trasferimenti con `FONTE` = `app` (lo storico di 1Money è la fase 2);
 - la dashboard legge solo le prime 10 colonne e solo le righe `Spesa` ed `Entrata`: i `Trasferimento` sono ignorati.
 
 In coda quattro colonne nuove, che la dashboard non legge:
@@ -69,7 +70,8 @@ Tre schermate dalla barra in basso (Inserisci, Movimenti, Impostazioni) più il 
 - **Area utile**: con l'app installata la pagina va da bordo a bordo; le misure si basano sullo spazio tra barra di stato e barra di navigazione, non sull'altezza dello schermo.
 
 ### 1. Inserisci
-- In alto il titolo ("Spese" o "Entrate"), la capsula di sincronizzazione, il periodo con le frecce (vedi Periodo) e l'interruttore Spesa / Entrata.
+- In alto il titolo ("Spese", "Entrate" o "Sposta"), la capsula di sincronizzazione, il periodo con le frecce (vedi Periodo) e l'interruttore Spesa / Entrata / Sposta.
+- Con **Sposta**: in alto i conti attivi del foglio Conti che non sono di spesa (oggi Investimento breve termine, Investimento lungo termine, Previdenza fondi aperti), ognuno con quanto ci è stato spostato nel periodo al netto di quello che ne è uscito; al centro l'anello "Spostati … da Liquidità" con il totale diviso per conto. Liquidità non compare: non se ne conosce il saldo di partenza, e il disinvestimento si registra come entrata (guadagno o perdita). Tocco su un conto = pannello Sposta già impostato da Liquidità a quel conto. Icona e colore dei conti vengono dal nome (breve: salvadanaio azzurro, lungo: grafico blu, previdenza: ombrellone arancio), perché il foglio Conti non ha queste colonne.
 - Capsula di sincronizzazione: Sincronizzato, N in attesa (ambra), Offline, Non collegato, Invio…; un tocco invia la coda e aggiorna dal foglio.
 - Al centro un anello con gli importi del periodo per categoria, il totale e sotto il totale dell'altro tipo (Spesa: spese ed entrate; Entrata: il contrario). Le date future sono escluse.
 - Attorno, in una griglia a 4 colonne, le categorie attive del tipo scelto con icona, nome e importo del periodo, nell'ordine della colonna Ordine del foglio Categorie: 4 nella prima riga, 1 a sinistra e 1 a destra dell'anello nelle due righe centrali, 4 nella quarta riga, le ultime 2 al centro della quinta. Le categorie di entrata occupano la griglia dall'alto. Oltre la 14ª: righe da 4 sotto, e solo allora la griglia scorre.
@@ -95,10 +97,15 @@ Tre schermate dalla barra in basso (Inserisci, Movimenti, Impostazioni) più il 
 - Tastierino con virgola e operazioni ÷ × − +: al massimo 2 decimali, il risultato del calcolo compare sotto l'importo; un importo zero o negativo non si salva. Poi Salva spesa (o Salva entrata).
 - In modifica e in duplica (da Movimenti) c'è anche il selettore Categoria sopra la sottocategoria; in modifica il pulsante è "Salva modifiche".
 
+### 2b. Sposta (pannello dal basso)
+- Testa: icona blu con le frecce, "Sposta", data, chiudi. Selettori a scorrimento **Da** (proposto il conto predefinito, Liquidità) e **A** (il conto toccato), con una freccia in mezzo; elencano tutti i conti attivi. Poi importo, nota (senza tag), tastierino e "Salva spostamento". Da e A devono essere diversi.
+- Modifica e Duplica di uno spostamento in Movimenti aprono questo pannello.
+
 ### 3. Movimenti
 - In alto, fermi: titolo, ricerca nelle note del periodo, filtri periodo / categoria / sottocategoria / conto (il filtro Categoria propone in cima "Tutte le categorie", "Tutte le spese" e "Tutte le entrate", poi le categorie divise in Spese ed Entrate; il filtro Conto elenca i conti di spesa più quelli presenti nel periodo). Il filtro Sottocategoria compare dopo aver scelto una categoria e si azzera quando la categoria cambia: elenca le sottocategorie attive, "Nessuna" se nel periodo ci sono movimenti senza sottocategoria e, a parte, quelle non più attive trovate nel periodo.
 - Avviso con i movimenti in attesa di invio (ed eventuale errore) e pulsante "Invia ora".
 - In cima "In programma" (tutte le date future), bordo tratteggiato, quando il periodo arriva fino a oggi.
+- Spostamenti nella lista: icona blu con le frecce, titolo = nota (o conto di arrivo), sotto "Da → A", importo grigio senza segno; non entrano nel totale del giorno (un giorno con soli spostamenti non mostra totale). Filtro Categoria: in cima anche "Tutti gli spostamenti", e un gruppo "Spostamenti" con i conti di arrivo.
 - Lista per giorno con totale del giorno; dentro il giorno in alto il movimento inserito per ultimo (stesso ordine del foglio, dove le righe nuove vanno in cima; una modifica non sposta il movimento). Titolo della riga: la nota senza tag (i tag come etichette), altrimenti sottocategoria o categoria; sotto "Categoria › Sottocategoria", con il conto solo se non è l'unico conto di spesa.
 - Tocco = modifica nello stesso pannello. Scorrimento verso sinistra: Duplica (apre il pannello compilato con la data di oggi) ed Elimina (chiede un secondo tocco su "Conferma").
 - Categorie, sottocategorie e conti non più attivi: riga in grigio; in modifica restano scelti finché non li cambi. Movimenti vecchi senza sottocategoria: "Nessuna".
@@ -165,7 +172,7 @@ L'elenco completo e datato delle decisioni è in `STATO.md` del repo.
 
 ## Dopo l'app principale
 
-- **Sposta**: terza voce dell'interruttore, Spesa / Entrata / Sposta, per spostare soldi tra Liquidità e i conti di investimento, nei due sensi. Scrive una riga come 1Money: TIPOLOGIA `Trasferimento`, DAL CONTO, AL CONTO, importo, data, nota; niente categoria. La dashboard ignora i `Trasferimento` e calcola il risparmio come entrate meno spese, quindi i suoi numeri non cambiano. Serve: pannello semplificato (da conto, a conto, importo, data, nota) con anteprima prima del codice; Bilanci API che scrive e legge anche `Trasferimento`; spostamenti visibili in Movimenti. Le spese in Banca e pratiche › Investimenti (commissioni) restano spese.
+- **Sposta, fase 2**: mostrare anche lo storico dei trasferimenti di 1Money (69 righe al 02/12/2026, con i nomi vecchi dei conti: ING, Directa, Conto deposito ING, Revolut, Allianz Insieme, BBVA). Va deciso come abbinare i nomi vecchi ai conti del foglio Conti. La fase 1 (fatta il 12/12/2026) è descritta in Inserisci, Sposta e Movimenti; le spese in Banca e pratiche › Investimenti (commissioni) restano spese.
 
 ## Punti aperti
 

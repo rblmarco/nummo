@@ -61,7 +61,10 @@ Ultimo aggiornamento: 12/12/2026
 - [ ] **Tag `#solobeni`** (da valutare più avanti): in `Dati 1Money` arriveranno righe dei veicoli dal 2011 al 2019 con `#solobeni`, aggiunte solo per la tab Beni della dashboard. Nella dashboard sono escluse da tutte le altre tab e dal saldo di Movimenti. nummo oggi non le distingue: decidere se escluderle da anello e totali (e come mostrarle in Movimenti)
 
 ### 5. Dopo l'app principale
-- [ ] **Sposta**: terza voce Spesa / Entrata / Sposta per spostare soldi tra Liquidità e i conti di investimento, nei due sensi. Scrive una riga come 1Money: TIPOLOGIA `Trasferimento`, DAL CONTO, AL CONTO, importo, data, nota; niente categoria. La dashboard ignora i trasferimenti, quindi il risparmio non cambia. Serve: pannello semplificato (da conto, a conto, importo, data, nota) con anteprima prima del codice; Bilanci API che scrive e legge anche `Trasferimento`; spostamenti visibili in Movimenti
+- [x] **Sposta, fase 1** (fatta il 12/12/2026, vedi registro): terza voce Spesa / Entrata / Sposta per spostare soldi tra Liquidità e i conti di investimento, nei due sensi. Scrive una riga come 1Money: TIPOLOGIA `Trasferimento`, DAL CONTO, AL CONTO, importo, data, nota; niente categoria. La dashboard ignora i trasferimenti, quindi il risparmio non cambia. Serve: pannello semplificato (da conto, a conto, importo, data, nota) con anteprima prima del codice; Bilanci API che scrive e legge anche `Trasferimento`; spostamenti visibili in Movimenti
+
+- [ ] **Sposta, fase 2**: in Movimenti anche lo storico dei trasferimenti di 1Money (oggi Bilanci API legge solo quelli con `FONTE` = `app`). Da decidere come abbinare i nomi vecchi dei conti (ING, Directa, Conto deposito ING, Revolut, Allianz Insieme, BBVA) a quelli del foglio Conti
+- [ ] **Sposta**: aggiornare Bilanci API con il nuovo `backend/Code.gs` (Nuova versione del deployment) e provare sul telefono
 
 ### 6. Migliorie richieste il 12/12/2026
 - [x] **Movimenti, filtro categorie**: nella tendina "Tutte le categorie" aggiungere le voci **"Tutte le spese"** e **"Tutte le entrate"**. Le categorie sotto restano come oggi (scelta dell'utente)
@@ -71,7 +74,7 @@ Ultimo aggiornamento: 12/12/2026
 ## Punti aperti
 
 - **`#solobeni`**: come trattare in nummo le righe con questo tag (vedi Da fare, punto 4). Rimandato dall'utente.
-- **Sposta (investimenti)**: deciso di farlo dopo la fine dell'app principale (vedi Da fare, punto 5). Da definire allora: anteprima del pannello e adattamento di Bilanci API.
+- **Sposta, fase 2**: abbinamento dei nomi vecchi dei conti nello storico di 1Money (vedi Da fare, punto 5).
 
 ## Decisioni prese
 
@@ -106,9 +109,11 @@ Ultimo aggiornamento: 12/12/2026
 | 26/11/2026 | Con il Mac collegato commit e push li fa l'utente con Fork; senza Mac Claude fa commit e push direttamente su `main` |
 | 25/11/2026 | Investimenti: si registreranno in nummo come trasferimenti (voce "Sposta"), come in 1Money; sostituisce "niente trasferimenti tra conti" del 24/11. Si fa dopo la fine dell'app principale |
 | 30/11/2026 | Movimenti: filtro Sottocategoria come chip a parte, visibile solo dopo aver scelto una categoria e azzerato al cambio di categoria; propone le sottocategorie attive, "Nessuna" (movimenti senza sottocategoria) e quelle non più attive presenti nel periodo. Approvato dall'utente con un'anteprima interattiva |
+| 12/12/2026 | Sposta: conti del foglio Conti (Liquidità → Investimento breve termine, Investimento lungo termine, Previdenza fondi aperti); il PAC si registra come una cifra unica verso il lungo termine; in Inserisci i conti con quanto spostato nel periodo (netto) e l'anello "Spostati da Liquidità", senza Liquidità (niente saldo di partenza; il disinvestimento resta un'entrata con guadagno o perdita); in Movimenti icona blu, senza segno, fuori dai totali; filtro "Tutti gli spostamenti" più il gruppo Spostamenti per conto. Storico di 1Money in una fase 2 |
 
 ## Registro
 
+- **12/12/2026** – Sposta, fase 1: terza voce dell'interruttore in Inserisci (`renderSposta()`), pannello Sposta con selettori Da / A (`apriSposta()`), righe e filtri in Movimenti (`htmlRigaSposta()`, `stato.filtri.contoA`), spostamenti fuori dai totali (`segnato()`, `totaleGruppo()`); `VERSIONE_APP` 12/12/2026 · 2. Bilanci API (`backend/Code.gs`) legge e scrive le righe `Trasferimento` (per ora legge solo quelle con `FONTE` = `app`): **da incollare nel progetto Apps Script con Nuova versione del deployment**. Aggiornati `docs/overview_funzionale.md` e `docs/design_v3.md`. Provato in Chrome headless a 412×892 con un Bilanci API finto: conti e anello con il netto del periodo, salvataggio (riga con `tipo` Trasferimento, `conto`, `contoA`), riga in Movimenti fuori dal totale del giorno, filtri, modifica. Non provato con il vero Bilanci API né sul telefono.
 - **12/12/2026** – Icona della dashboard Bilanci senza quadrato scuro: disco tondo con anello e barre, sfondo trasparente (`frontend/icons/bilanci-512.png`, `bilanci-192.png`, `bilanci-favicon-32.png`, stessi nomi). La dashboard la prende da sola dall'indirizzo di GitHub Pages, senza modifiche a `Code.gs`.
 - **12/12/2026** – Movimenti: voci "Tutte le spese" e "Tutte le entrate" nel filtro categorie (`stato.filtri.tipo`) e ultimo movimento inserito in cima al giorno (`applicaCoda()` e `confermaInLocale()` in `frontend/app.js`); `VERSIONE_APP` 12/12/2026 · 1; aggiornato `docs/overview_funzionale.md`. Provato in Chrome headless a 412×892 con un Bilanci API finto: nuova spesa in cima al giorno sia confermata sia in attesa (prima finiva in fondo), filtri spese / entrate / categoria corretti.
 - **12/12/2026** – Aggiunte al Da fare (punto 6) tre migliorie chieste dall'utente: voci "Tutte le spese" e "Tutte le entrate" nel filtro categorie di Movimenti, ultima spesa inserita in cima al giorno, icona senza quadrato scuro nella barra delle schede del computer. Spuntato il filtro sulle date future nella dashboard (fatto l'11/12/2026).

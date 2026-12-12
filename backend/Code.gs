@@ -11,6 +11,10 @@
  * "Esegui come: me", "Chi ha accesso: Chiunque".
  * Dopo ogni modifica: Gestisci deployment → matita → Nuova versione (l'URL non cambia).
  *
+ * Movimenti letti e scritti: Spesa, Entrata e Trasferimento (voce Sposta dell'app).
+ * Un Trasferimento ha DAL CONTO e AL CONTO (nella colonna AL CONTO/ALLA CATEGORIA) e nessuna categoria.
+ * Per ora si leggono solo i trasferimenti scritti da nummo (FONTE = app): lo storico di 1Money arriverà in una fase 2.
+ *
  * Nessun dato personale in questo file: il repo è pubblico.
  */
 
@@ -94,9 +98,27 @@ function leggiMovimenti_(filtro) {
   const out = [];
   vals.forEach(function (r) {
     const tipo = String(r[C.TIPO]).trim();
-    if (tipo !== 'Spesa' && tipo !== 'Entrata') return;
+    const fonte = String(r[C.FONTE] || '').trim() || null;
+    const trasf = tipo === 'Trasferimento';
+    if (tipo !== 'Spesa' && tipo !== 'Entrata' && !trasf) return;
+    if (trasf && fonte !== 'app') return; // storico dei trasferimenti di 1Money: fase 2
     const d = parseData_(r[C.DATA]);
     if (!d || !filtro(d)) return;
+    if (trasf) {
+      out.push({
+        id: String(r[C.ID] || '').trim() || null,
+        data: isoData_(d),
+        tipo: tipo,
+        conto: String(r[C.CONTO] || '').trim(),
+        contoA: String(r[C.CAT] || '').trim(),
+        categoria: null,
+        sottocategoria: null,
+        importo: parseImporto_(r[C.IMPORTO]),
+        nota: String(r[C.NOTE] || '').trim(),
+        fonte: fonte
+      });
+      return;
+    }
     const cat = separaCategoria_(String(r[C.CAT]).trim());
     out.push({
       id: String(r[C.ID] || '').trim() || null,
@@ -179,14 +201,19 @@ function eseguiOp_(sh, op) {
 function rigaDaMovimento_(m) {
   if (!m) throw new Error('Dati del movimento mancanti');
   const tipo = String(m.tipo || '').trim();
-  if (tipo !== 'Spesa' && tipo !== 'Entrata') throw new Error('Tipo non valido: ' + tipo);
+  if (tipo !== 'Spesa' && tipo !== 'Entrata' && tipo !== 'Trasferimento') throw new Error('Tipo non valido: ' + tipo);
   const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(m.data || ''));
   if (!d) throw new Error('Data non valida: usa AAAA-MM-GG');
   const importo = Math.round(Math.abs(Number(m.importo)) * 100) / 100;
   if (!importo) throw new Error('Importo non valido');
-  if (!m.categoria) throw new Error('Categoria mancante');
+  const trasf = tipo === 'Trasferimento';
+  if (trasf) {
+    if (!m.conto || !m.contoA) throw new Error('Spostamento senza conto di partenza o di arrivo');
+    if (String(m.conto) === String(m.contoA)) throw new Error('Conto di partenza e di arrivo uguali');
+  } else if (!m.categoria) throw new Error('Categoria mancante');
   const data = d[3] + '/' + d[2] + '/' + d[1].slice(2);
-  const cat = m.sottocategoria ? m.categoria + ' (' + m.sottocategoria + ')' : String(m.categoria);
+  // Trasferimento: la colonna AL CONTO/ALLA CATEGORIA contiene il conto di arrivo, come in 1Money
+  const cat = trasf ? String(m.contoA) : (m.sottocategoria ? m.categoria + ' (' + m.sottocategoria + ')' : String(m.categoria));
   const imp = String(importo);
   const r = new Array(COLONNE.length).fill('');
   r[C.DATA] = data; r[C.TIPO] = tipo; r[C.CONTO] = String(m.conto || ''); r[C.CAT] = cat;
