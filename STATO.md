@@ -64,7 +64,7 @@ Ultimo aggiornamento: 12/12/2026
 ### 5. Dopo l'app principale
 - [x] **Sposta, fase 1** (fatta il 12/12/2026, vedi registro): terza voce Spesa / Entrata / Sposta per spostare soldi tra Liquidità e i conti di investimento, nei due sensi. Scrive una riga come 1Money: TIPOLOGIA `Trasferimento`, DAL CONTO, AL CONTO, importo, data, nota; niente categoria. La dashboard ignora i trasferimenti, quindi il risparmio non cambia. Serve: pannello semplificato (da conto, a conto, importo, data, nota) con anteprima prima del codice; Bilanci API che scrive e legge anche `Trasferimento`; spostamenti visibili in Movimenti
 
-- [x] **Sposta, fase 2** (12/12/2026, vedi registro): storico dei trasferimenti di 1Money rimappato nel foglio sui conti del foglio Conti; Bilanci API legge tutti i trasferimenti. Da fare dall'utente: import del CSV rimappato su `Dati nummo` e Nuova versione del deployment di Bilanci API
+- [x] **Sposta, fase 2** (12/12/2026, vedi registro): storico dei trasferimenti di 1Money rimappato nel foglio sui conti del foglio Conti; Bilanci API legge tutti i trasferimenti. Import su `Dati nummo` e Nuova versione del deployment fatti dall'utente il 12/12/2026: funziona
 - [x] **Sposta**: Bilanci API aggiornato dall'utente con il nuovo `backend/Code.gs` (Nuova versione del deployment, 12/12/2026)
 - [x] **Sposta**: provato dall'utente sul telefono il 12/12/2026, funziona tutto
 
@@ -116,6 +116,7 @@ Ultimo aggiornamento: 12/12/2026
 
 ## Registro
 
+- **12/12/2026** – Sposta, fase 2 provata dall'utente: CSV rimappato importato su `Dati nummo`, Bilanci API aggiornato (Nuova versione del deployment); in nummo si vedono gli spostamenti storici. Funziona.
 - **12/12/2026** – Sposta, fase 2: i 70 trasferimenti dello storico di 1Money diventano 23 righe (20 verso Investimento lungo termine, 1 verso breve termine, 2 verso Previdenza fondi aperti); tolti 12 giroconti di liquidità, unite 35 righe di PAC e PIC. CSV rimappato consegnato all'utente, da importare su `Dati nummo` (svuotando prima il foglio). `backend/Code.gs`: tolto il filtro `FONTE` = `app` sui trasferimenti, aggiornato il commento su `SHEET_NAME`: **da incollare nel progetto Apps Script di Bilanci API con Nuova versione del deployment**. Non provato con il vero Bilanci API.
 - **12/12/2026** – Sposta provato dall'utente sul telefono: funziona tutto. Chiusa la prova in parallelo a 1Money.
 - **12/12/2026** – Tocco al centro dell'anello in giro sulle tre voci: Spesa → Entrata → Sposta → Spesa (prima da Entrata tornava a Spesa); `TIPO_DOPO` in `frontend/app.js`, `VERSIONE_APP` 12/12/2026 · 3. Provato in Chrome headless.
