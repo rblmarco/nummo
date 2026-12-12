@@ -64,7 +64,7 @@ Ultimo aggiornamento: 12/12/2026
 ### 5. Dopo l'app principale
 - [x] **Sposta, fase 1** (fatta il 12/12/2026, vedi registro): terza voce Spesa / Entrata / Sposta per spostare soldi tra Liquidità e i conti di investimento, nei due sensi. Scrive una riga come 1Money: TIPOLOGIA `Trasferimento`, DAL CONTO, AL CONTO, importo, data, nota; niente categoria. La dashboard ignora i trasferimenti, quindi il risparmio non cambia. Serve: pannello semplificato (da conto, a conto, importo, data, nota) con anteprima prima del codice; Bilanci API che scrive e legge anche `Trasferimento`; spostamenti visibili in Movimenti
 
-- [ ] **Sposta, fase 2**: in Movimenti anche lo storico dei trasferimenti di 1Money (oggi Bilanci API legge solo quelli con `FONTE` = `app`). Da decidere come abbinare i nomi vecchi dei conti (ING, Directa, Conto deposito ING, Revolut, Allianz Insieme, BBVA) a quelli del foglio Conti
+- [x] **Sposta, fase 2** (12/12/2026, vedi registro): storico dei trasferimenti di 1Money rimappato nel foglio sui conti del foglio Conti; Bilanci API legge tutti i trasferimenti. Da fare dall'utente: import del CSV rimappato su `Dati nummo` e Nuova versione del deployment di Bilanci API
 - [x] **Sposta**: Bilanci API aggiornato dall'utente con il nuovo `backend/Code.gs` (Nuova versione del deployment, 12/12/2026)
 - [x] **Sposta**: provato dall'utente sul telefono il 12/12/2026, funziona tutto
 
@@ -76,7 +76,6 @@ Ultimo aggiornamento: 12/12/2026
 ## Punti aperti
 
 - **`#solobeni`**: come trattare in nummo le righe con questo tag (vedi Da fare, punto 4). Rimandato dall'utente.
-- **Sposta, fase 2**: abbinamento dei nomi vecchi dei conti nello storico di 1Money (vedi Da fare, punto 5).
 
 ## Decisioni prese
 
@@ -113,9 +112,11 @@ Ultimo aggiornamento: 12/12/2026
 | 30/11/2026 | Movimenti: filtro Sottocategoria come chip a parte, visibile solo dopo aver scelto una categoria e azzerato al cambio di categoria; propone le sottocategorie attive, "Nessuna" (movimenti senza sottocategoria) e quelle non più attive presenti nel periodo. Approvato dall'utente con un'anteprima interattiva |
 | 12/12/2026 | Foglio dei movimenti rinominato `Dati nummo` (era `Dati nummo (prova)`): è il foglio definitivo, letto da nummo e dalla dashboard; `Dati 1Money` resta come archivio |
 | 12/12/2026 | Sposta: conti del foglio Conti (Liquidità → Investimento breve termine, Investimento lungo termine, Previdenza fondi aperti); il PAC si registra come una cifra unica verso il lungo termine; in Inserisci i conti con quanto spostato nel periodo (netto) e l'anello "Spostati da Liquidità", senza Liquidità (niente saldo di partenza; il disinvestimento resta un'entrata con guadagno o perdita); in Movimenti icona blu, senza segno, fuori dai totali; filtro "Tutti gli spostamenti" più il gruppo Spostamenti per conto. Storico di 1Money in una fase 2 |
+| 12/12/2026 | Sposta, fase 2: abbinamento dei conti di 1Money. Directa SWDA/EIMI/EGOV, oro e argento → Investimento lungo termine; Directa XEON → Investimento breve termine; Allianz Insieme (fondo aperto) → Previdenza fondi aperti; tutti da Liquidità. Giroconti tra conti di liquidità (conti deposito ING e Revolut, ricariche Revolut, rientro dal conto deposito) tolti: non si tracciano. PAC del mese e PIC lungo termine in una riga unica (ID della prima riga del gruppo). Bilanci API legge tutti i trasferimenti, non solo `FONTE` = `app` |
 
 ## Registro
 
+- **12/12/2026** – Sposta, fase 2: i 70 trasferimenti dello storico di 1Money diventano 23 righe (20 verso Investimento lungo termine, 1 verso breve termine, 2 verso Previdenza fondi aperti); tolti 12 giroconti di liquidità, unite 35 righe di PAC e PIC. CSV rimappato consegnato all'utente, da importare su `Dati nummo` (svuotando prima il foglio). `backend/Code.gs`: tolto il filtro `FONTE` = `app` sui trasferimenti, aggiornato il commento su `SHEET_NAME`: **da incollare nel progetto Apps Script di Bilanci API con Nuova versione del deployment**. Non provato con il vero Bilanci API.
 - **12/12/2026** – Sposta provato dall'utente sul telefono: funziona tutto. Chiusa la prova in parallelo a 1Money.
 - **12/12/2026** – Tocco al centro dell'anello in giro sulle tre voci: Spesa → Entrata → Sposta → Spesa (prima da Entrata tornava a Spesa); `TIPO_DOPO` in `frontend/app.js`, `VERSIONE_APP` 12/12/2026 · 3. Provato in Chrome headless.
 - **12/12/2026** – Rinomina fatta dall'utente: nummo dava "Non trovo il foglio \"Dati nummo (prova)\"" finché non è stata aggiornata la proprietà `SHEET_NAME` (vale subito, senza nuovo deployment); ora funziona.

@@ -41,7 +41,7 @@ Dashboard Apps Script di oggi – solo lettura, invariata
 - le righe nuove si inseriscono in cima (riga 2), come fa l'import, in formato testo (`@`);
 - `DATA` `dd/mm/yy` (es. `09/11/26`); `TIPOLOGIA` `Spesa` o `Entrata`; `DAL CONTO` il conto (Liquidità); `AL CONTO/ALLA CATEGORIA` `Macro (Sub)` oppure solo `Macro`;
 - `IMPORTO` sempre positivo, punto decimale e niente zeri finali (`11.5`, `36`); `VALUTA` `EUR`; `IMPORTO 2` uguale a `IMPORTO`; `VALUTA 2` `EUR`; `TAG` vuoto; `NOTE` con gli hashtag;
-- spostamenti (voce Sposta): `TIPOLOGIA` `Trasferimento`, `DAL CONTO` il conto di partenza (di solito Liquidità), `AL CONTO/ALLA CATEGORIA` il conto di arrivo, `NOTE` senza tag, nessuna categoria; Bilanci API per ora legge solo i trasferimenti con `FONTE` = `app` (lo storico di 1Money è la fase 2);
+- spostamenti (voce Sposta): `TIPOLOGIA` `Trasferimento`, `DAL CONTO` il conto di partenza (di solito Liquidità), `AL CONTO/ALLA CATEGORIA` il conto di arrivo, `NOTE` senza tag, nessuna categoria; Bilanci API legge tutti i trasferimenti, anche lo storico di 1Money (rimappato il 12/12/2026 sui conti del foglio Conti);
 - la dashboard legge solo le prime 10 colonne e solo le righe `Spesa` ed `Entrata`: i `Trasferimento` sono ignorati.
 
 In coda quattro colonne nuove, che la dashboard non legge:
@@ -172,7 +172,7 @@ L'elenco completo e datato delle decisioni è in `STATO.md` del repo.
 
 ## Dopo l'app principale
 
-- **Sposta, fase 2**: mostrare anche lo storico dei trasferimenti di 1Money (69 righe al 02/12/2026, con i nomi vecchi dei conti: ING, Directa, Conto deposito ING, Revolut, Allianz Insieme, BBVA). Va deciso come abbinare i nomi vecchi ai conti del foglio Conti. La fase 1 (fatta il 12/12/2026) è descritta in Inserisci, Sposta e Movimenti; le spese in Banca e pratiche › Investimenti (commissioni) restano spese.
+- **Sposta, fase 2** (fatta il 12/12/2026): lo storico dei trasferimenti di 1Money è rimappato nel foglio sui conti del foglio Conti (Liquidità → Investimento lungo termine per Directa SWDA/EIMI/EGOV, oro e argento; → Investimento breve termine per Directa XEON; → Previdenza fondi aperti per Allianz Insieme). Il PAC di ogni mese e il PIC lungo termine sono una riga unica. I giroconti tra conti di liquidità (conti deposito ING e Revolut, ricariche Revolut) sono tolti: non si tracciano. Bilanci API legge tutti i trasferimenti. Le spese in Banca e pratiche › Investimenti (commissioni) restano spese.
 
 ## Punti aperti
 

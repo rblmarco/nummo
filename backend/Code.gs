@@ -4,7 +4,7 @@
  *
  * Proprietà dello script (Impostazioni progetto → Proprietà script):
  *   SHEET_ID    ID del Google Sheet (la parte tra /d/ e /edit dell'indirizzo)
- *   SHEET_NAME  foglio dei movimenti: "Dati nummo (prova)" durante la prova, poi "Dati 1Money"
+ *   SHEET_NAME  foglio dei movimenti: "Dati nummo"
  *   API_KEY     chiave segreta, la stessa da inserire nell'app al primo avvio
  *
  * Pubblicazione: Esegui il deployment → Nuovo deployment → App web,
@@ -13,7 +13,7 @@
  *
  * Movimenti letti e scritti: Spesa, Entrata e Trasferimento (voce Sposta dell'app).
  * Un Trasferimento ha DAL CONTO e AL CONTO (nella colonna AL CONTO/ALLA CATEGORIA) e nessuna categoria.
- * Per ora si leggono solo i trasferimenti scritti da nummo (FONTE = app): lo storico di 1Money arriverà in una fase 2.
+ * Si leggono tutti i trasferimenti, anche lo storico di 1Money (FONTE = 1Money), già rimappato sui conti del foglio Conti.
  *
  * Nessun dato personale in questo file: il repo è pubblico.
  */
@@ -101,7 +101,6 @@ function leggiMovimenti_(filtro) {
     const fonte = String(r[C.FONTE] || '').trim() || null;
     const trasf = tipo === 'Trasferimento';
     if (tipo !== 'Spesa' && tipo !== 'Entrata' && !trasf) return;
-    if (trasf && fonte !== 'app') return; // storico dei trasferimenti di 1Money: fase 2
     const d = parseData_(r[C.DATA]);
     if (!d || !filtro(d)) return;
     if (trasf) {
