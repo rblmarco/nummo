@@ -1,6 +1,6 @@
 # Stato del progetto nummo
 
-Ultimo aggiornamento: 01/12/2026
+Ultimo aggiornamento: 12/12/2026
 
 **Fase attuale**: app principale completa e provata sul telefono con il vero Bilanci API (Movimenti, installazione, uso offline, aggiornamento). In corso la prova in parallelo a 1Money. Prossimo passo: giorno di cambio.
 
@@ -31,7 +31,7 @@ Ultimo aggiornamento: 01/12/2026
 - [x] `setupFogli()`: crea i fogli Categorie, Conti, Tag e il foglio di prova
 - [x] `assegnaID()`: ID alle righe storiche (da usare il giorno del cambio)
 - [x] Installazione: progetto Apps Script, proprietà, `setupFogli()`, tag e conti a mano, deployment
-- [ ] Dashboard: in `getDati()` saltare le righe con data successiva a oggi (serve solo dal giorno del cambio: durante la prova nummo scrive nel foglio di prova)
+- [x] Dashboard: in `getDati()` saltare le righe con data successiva a oggi (fatto e pubblicato l'11/12/2026, quando la dashboard è passata a leggere `Dati nummo (prova)`)
 - [x] Proprietà `SHEET_NAME` per scegliere il foglio di destinazione (prova o definitivo)
 - [x] Pubblicazione del progetto Apps Script e prova delle chiamate
 
@@ -62,6 +62,11 @@ Ultimo aggiornamento: 01/12/2026
 
 ### 5. Dopo l'app principale
 - [ ] **Sposta**: terza voce Spesa / Entrata / Sposta per spostare soldi tra Liquidità e i conti di investimento, nei due sensi. Scrive una riga come 1Money: TIPOLOGIA `Trasferimento`, DAL CONTO, AL CONTO, importo, data, nota; niente categoria. La dashboard ignora i trasferimenti, quindi il risparmio non cambia. Serve: pannello semplificato (da conto, a conto, importo, data, nota) con anteprima prima del codice; Bilanci API che scrive e legge anche `Trasferimento`; spostamenti visibili in Movimenti
+
+### 6. Migliorie richieste il 12/12/2026
+- [ ] **Movimenti, filtro categorie**: nella tendina "Tutte le categorie" aggiungere le voci **"Tutte le spese"** e **"Tutte le entrate"**. Le categorie sotto restano come oggi (scelta dell'utente)
+- [ ] **Movimenti, ordine nello stesso giorno**: la spesa inserita per ultima va in cima al giorno (oggi compare sotto, vedi il 03/12/2026: "Ricarica macchinetta lavoro" e "ho Mobile"). Ordinare per data e, a parità di data, per `INSERITO_IL` dal più recente. Da decidere con l'utente l'ordine delle righe senza `INSERITO_IL` (storico importato da 1Money): proposta, l'ordine del foglio
+- [ ] **Icona nella barra delle schede e delle applicazioni del computer**: oggi si vede un quadrato scuro attorno all'anello, perché `favicon-32.png`, `icon-192.png` e `icon-512.png` hanno lo sfondo pieno (`#0D0F13` con le sfumature, vedi `icons/icona.svg`). L'utente vuole solo l'icona tonda colorata, senza quadrato, come quella di FatSecret: favicon e icone `any` con sfondo trasparente; l'icona `maskable` per Android resta con lo sfondo pieno. Lo screenshot dell'utente mostra "Bilanci": le icone `bilanci-*.png` della dashboard hanno lo stesso sfondo, quindi da sistemare anche quelle (verificare con l'utente). Anteprima prima del codice
 
 ## Punti aperti
 
@@ -104,6 +109,7 @@ Ultimo aggiornamento: 01/12/2026
 
 ## Registro
 
+- **12/12/2026** – Aggiunte al Da fare (punto 6) tre migliorie chieste dall'utente: voci "Tutte le spese" e "Tutte le entrate" nel filtro categorie di Movimenti, ultima spesa inserita in cima al giorno, icona senza quadrato scuro nella barra delle schede del computer. Spuntato il filtro sulle date future nella dashboard (fatto l'11/12/2026).
 - **01/12/2026** – Nella dashboard Bilanci nuovo tag `#solobeni` (pubblicato): le righe con il tag contano solo nella tab Beni, sono escluse dalle altre tab e in Movimenti si vedono con la scritta "solo beni", fuori dal saldo. L'utente aggiungerà a `Dati 1Money` 48 righe dei veicoli dal 2011 al 2019 con questo tag. Aggiunto a Da fare e Punti aperti come gestirlo in nummo, da decidere più avanti.
 - **30/11/2026** – `assegnaID()` lanciato dall'utente su `Dati nummo (prova)`: le spese storiche ora si modificano in Movimenti. Il messaggio "N ID assegnati" non compare nel registro perché la funzione lo restituisce senza scriverlo con `Logger.log`. Il conto resta nascosto sulle spese con Liquidità (unico conto di spesa) e visibile su quelle vecchie di 1Money: confermato così.
 - **30/11/2026** – Filtro per sottocategoria approvato con l'anteprima interattiva e provato dall'utente sul telefono: funziona. Pubblicato anche nella dashboard.
