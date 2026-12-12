@@ -8,7 +8,7 @@
   'use strict';
 
   /** Versione dell'app mostrata in Impostazioni: si aggiorna a ogni consegna, serve a vedere se il telefono ha l'ultima */
-  const VERSIONE_APP = '30/11/2026 · 1';
+  const VERSIONE_APP = '12/12/2026 · 1';
 
   /* ---------- Service worker: uso offline e aggiornamento automatico (sw.js) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -190,7 +190,7 @@
     periodi: {},           // movimenti dei periodi fuori dal bootstrap: { chiave: [..] | 'carico' | { errore } }
     periodo: leggiPeriodo(), // periodo mostrato in Inserisci e Movimenti: { tipo, da, a } (date AAAA-MM-GG)
     tipo: 'Spesa',         // interruttore Spesa / Entrata
-    filtri: { cat: null, sub: null, conto: null, testo: '' }, // filtri di Movimenti (sub: sottocategoria, '' = senza sottocategoria)
+    filtri: { tipo: null, cat: null, sub: null, conto: null, testo: '' }, // filtri di Movimenti (tipo: 'Spesa' / 'Entrata' = tutte le spese / entrate; sub: sottocategoria, '' = senza sottocategoria)
     tab: 'impostazioni'
   };
 
@@ -318,12 +318,27 @@
    * Applica la coda a una lista di movimenti: le voci in coda sostituiscono (add / update) o tolgono (delete)
    * il movimento con lo stesso ID. In coda c'è al massimo una voce per ID.
    */
+  /**
+   * L'ordine delle liste è quello del foglio, dal movimento inserito per ultimo (le righe nuove vanno in cima),
+   * così a parità di data Movimenti mostra in alto l'ultimo inserito. Le voci in coda seguono la stessa regola:
+   * una modifica resta al posto del movimento, un movimento nuovo va in testa.
+   */
   function applicaCoda(base, filtroCoda) {
-    const inCoda = new Set(stato.coda.map(function (v) { return v.id; }));
-    const resto = base.filter(function (m) { return !m.id || !inCoda.has(m.id); });
-    return resto.concat(stato.coda.filter(function (v) { return v.op !== 'delete' && (!filtroCoda || filtroCoda(v)); }).map(function (v) {
-      return Object.assign({ id: v.id, inAttesa: true, fonte: v.fonte || 'app' }, v.mov);
-    }));
+    const del = new Set(stato.coda.filter(function (v) { return v.op === 'delete'; }).map(function (v) { return v.id; }));
+    const voci = stato.coda.filter(function (v) { return v.op !== 'delete' && (!filtroCoda || filtroCoda(v)); });
+    const perId = new Map(voci.map(function (v) { return [v.id, v]; }));
+    const comeMov = function (v) { return Object.assign({ id: v.id, inAttesa: true, fonte: v.fonte || 'app' }, v.mov); };
+    const usati = new Set();
+    const out = [];
+    base.forEach(function (m) {
+      if (m.id && del.has(m.id)) return;
+      const v = m.id && perId.get(m.id);
+      if (v) { out.push(comeMov(v)); usati.add(v.id); }
+      else if (!(m.id && stato.coda.some(function (x) { return x.id === m.id; }))) out.push(m);
+    });
+    // nuovi: la coda è in ordine di creazione, l'ultimo creato finisce primo
+    voci.forEach(function (v) { if (!usati.has(v.id)) out.unshift(comeMov(v)); });
+    return out;
   }
 
   /** Movimenti del bootstrap più le modifiche ancora in coda (che contano già, anche se non inviate) */
@@ -460,16 +475,21 @@
   function confermaInLocale(v) {
     const m = Object.assign({ id: v.id, fonte: v.fonte || 'app' }, v.mov);
     const togli = function (lista) { return lista.filter(function (x) { return x.id !== v.id; }); };
-    const nuova = function (lista) { return v.op === 'delete' ? togli(lista) : togli(lista).concat([m]); };
+    // una modifica resta al suo posto, un movimento nuovo va in testa (come nel foglio)
+    const metti = function (lista) {
+      const i = lista.findIndex(function (x) { return x.id === v.id; });
+      if (i >= 0) { const c = lista.slice(); c[i] = m; return c; }
+      return [m].concat(lista);
+    };
+    const nuova = function (lista) { return v.op === 'delete' ? togli(lista) : metti(lista); };
     if (stato.dati) {
       stato.dati.movimenti = nuova(stato.dati.movimenti || []);
       Db.set('bootstrap', { dati: stato.dati, quando: stato.ultimaSync }).catch(function () {});
     }
     Object.keys(stato.periodi).forEach(function (k) {
       if (!Array.isArray(stato.periodi[k])) return;
-      stato.periodi[k] = togli(stato.periodi[k]);
       const p = k.slice(0, 2) === 'm:' ? { da: k.slice(2) + '-01', a: k.slice(2) + '-31' } : { da: k.slice(2).split('|')[0], a: k.slice(2).split('|')[1] };
-      if (v.op !== 'delete' && m.data >= p.da && m.data <= p.a) stato.periodi[k].push(m);
+      stato.periodi[k] = v.op !== 'delete' && m.data >= p.da && m.data <= p.a ? metti(stato.periodi[k]) : togli(stato.periodi[k]);
     });
   }
 
@@ -792,11 +812,12 @@
   }
   function segnato(m) { return m.tipo === 'Entrata' ? m.importo : -m.importo; }
 
-  /** Applica ricerca e filtri di categoria, sottocategoria e conto */
+  /** Applica ricerca e filtri di tipo (tutte le spese / entrate), categoria, sottocategoria e conto */
   function filtra(lista) {
     const f = stato.filtri;
     const q = f.testo.trim().toLowerCase();
     return lista.filter(function (m) {
+      if (f.tipo && m.tipo !== f.tipo) return false;
       if (f.cat && m.categoria !== f.cat) return false;
       if (f.cat && f.sub !== null && (m.sottocategoria || '') !== f.sub) return false;
       if (f.conto && m.conto !== f.conto) return false;
@@ -893,7 +914,7 @@
       });
       if (tagliato) html += '<div class="riga-pulsante"><button type="button" class="pulsante vetro-leggero" data-azione="mostra-altri">Mostra altri movimenti (' + (lista.length - righe) + ')</button></div>';
       if (!giorni.length) {
-        const filtrato = stato.filtri.cat || stato.filtri.sub !== null || stato.filtri.conto || stato.filtri.testo.trim();
+        const filtrato = stato.filtri.tipo || stato.filtri.cat || stato.filtri.sub !== null || stato.filtri.conto || stato.filtri.testo.trim();
         html += '<div class="segnaposto vetro">' + (filtrato ? 'Nessun movimento con questi filtri.' : 'Nessun movimento in questo periodo.') + '</div>';
       } else {
         html += '<p class="suggerimento">Tocca per modificare · scorri per duplicare o eliminare</p>';
@@ -926,7 +947,7 @@
     }
     document.getElementById('mov-filtri').innerHTML =
       chipFiltro('periodo', etichettaPeriodo(stato.periodo), true) +
-      chipFiltro('filtro-cat', f.cat || 'Categoria', !!f.cat) +
+      chipFiltro('filtro-cat', f.tipo ? (f.tipo === 'Spesa' ? 'Tutte le spese' : 'Tutte le entrate') : (f.cat || 'Categoria'), !!(f.cat || f.tipo)) +
       // la sottocategoria si sceglie solo dopo la categoria
       (f.cat ? chipFiltro('filtro-sub', f.sub === null ? 'Sottocategoria' : (f.sub || 'Nessuna'), f.sub !== null) : '') +
       chipFiltro('filtro-conto', f.conto || 'Conto', !!f.conto);
@@ -951,7 +972,10 @@
   }
 
   function apriFiltroCat() {
-    let html = '<div class="lista vetro">' + voceScelta('scegli-cat', '', 'Tutte le categorie', null, !stato.filtri.cat) + '</div>';
+    const f0 = stato.filtri;
+    let html = '<div class="lista vetro">' + voceScelta('scegli-cat', '', 'Tutte le categorie', null, !f0.cat && !f0.tipo) +
+      voceScelta('scegli-cat', '*Spesa', 'Tutte le spese', null, f0.tipo === 'Spesa') +
+      voceScelta('scegli-cat', '*Entrata', 'Tutte le entrate', null, f0.tipo === 'Entrata') + '</div>';
     ['Spesa', 'Entrata'].forEach(function (t) {
       const ms = macroCategorie(t);
       if (!ms.length) return;
@@ -1668,7 +1692,13 @@
       if (a === 'scegli-sub') stato.filtri.sub = el.dataset.valore === '*' ? null : el.dataset.valore;
       else {
         const k = a === 'scegli-cat' ? 'cat' : 'conto';
-        const v = el.dataset.valore || null;
+        let v = el.dataset.valore || null;
+        if (k === 'cat') {
+          // "*Spesa" / "*Entrata" = tutte le spese / tutte le entrate: escludono la categoria
+          const tipo = v && v.charAt(0) === '*' ? v.slice(1) : null;
+          if (tipo) v = null;
+          stato.filtri.tipo = tipo;
+        }
         if (k === 'cat' && v !== stato.filtri.cat) stato.filtri.sub = null; // cambiando categoria si azzera la sottocategoria
         stato.filtri[k] = v;
       }
