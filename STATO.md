@@ -1,6 +1,6 @@
 # Stato del progetto nummo
 
-Ultimo aggiornamento: 12/12/2026
+Ultimo aggiornamento: 13/12/2026
 
 **Fase attuale**: app principale completa e provata sul telefono con il vero Bilanci API (Movimenti, installazione, uso offline, aggiornamento). In corso la prova in parallelo a 1Money. Prossimo passo: giorno di cambio.
 
@@ -116,6 +116,7 @@ Ultimo aggiornamento: 12/12/2026
 
 ## Registro
 
+- **13/12/2026** – Aggiunta `INSTALLA.md`: guida in italiano semplice per far usare nummo ad altri, ognuno con il proprio Google Sheet e il proprio Bilanci API (stesso indirizzo GitHub Pages, URL e chiave propri). Include la rinomina della scheda `Dati nummo (prova)` creata da `setupFogli`, la personalizzazione di Categorie, Conti e Tag e gli aggiornamenti del backend. Link in `README.md`. Nessuna modifica al codice.
 - **12/12/2026** – Sposta, fase 2 provata dall'utente: CSV rimappato importato su `Dati nummo`, Bilanci API aggiornato (Nuova versione del deployment); in nummo si vedono gli spostamenti storici. Funziona.
 - **12/12/2026** – Sposta, fase 2: i 70 trasferimenti dello storico di 1Money diventano 23 righe (20 verso Investimento lungo termine, 1 verso breve termine, 2 verso Previdenza fondi aperti); tolti 12 giroconti di liquidità, unite 35 righe di PAC e PIC. CSV rimappato consegnato all'utente, da importare su `Dati nummo` (svuotando prima il foglio). `backend/Code.gs`: tolto il filtro `FONTE` = `app` sui trasferimenti, aggiornato il commento su `SHEET_NAME`: **da incollare nel progetto Apps Script di Bilanci API con Nuova versione del deployment**. Non provato con il vero Bilanci API.
 - **12/12/2026** – Sposta provato dall'utente sul telefono: funziona tutto. Chiusa la prova in parallelo a 1Money.
