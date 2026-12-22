@@ -8,7 +8,7 @@
   'use strict';
 
   /** Versione dell'app mostrata in Impostazioni: si aggiorna a ogni consegna, serve a vedere se il telefono ha l'ultima */
-  const VERSIONE_APP = '22/12/2026 · 1';
+  const VERSIONE_APP = '22/12/2026 · 2';
 
   /* ---------- Service worker: uso offline e aggiornamento automatico (sw.js) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -1592,7 +1592,7 @@
       }).join('') + '</div>';
   }
 
-  /** Aggiorna le bolle già a schermo senza ricrearle, così la scelta si anima */
+  /** Aggiorna le bolle già a schermo senza ricrearle (nessuna animazione: sul telefono andava a scatti) */
   function aggiornaBolle() {
     const box = document.querySelector('#ns-bolle .bolle');
     if (!box) return;
@@ -1898,8 +1898,6 @@
     if (!ns) return;
     if (!ns.sposta && mancaSub()) {
       avviso('Scegli la sottocategoria', true);
-      const box = document.getElementById('ns-bolle');
-      box.classList.remove('richiama'); void box.offsetWidth; box.classList.add('richiama');
       return;
     }
     const importo = calcola(ns.expr);

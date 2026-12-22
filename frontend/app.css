@@ -676,7 +676,7 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
 .cat-testo { display: flex; flex-direction: column; min-width: 0; }
 .cat-riga { display: flex; align-items: center; gap: 2px; font: 600 17px/21px var(--font); min-width: 0; }
 .cat-riga > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cat-riga .ms { flex-shrink: 0; font-size: 20px; color: var(--t2); transition: transform .18s; }
+.cat-riga .ms { flex-shrink: 0; font-size: 20px; color: var(--t2); }
 .cat-scelta[aria-expanded="true"] .cat-riga .ms { transform: rotate(180deg); }
 .nome-modo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nome-modo.manca { color: var(--attesa); }
@@ -688,7 +688,6 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
   position: absolute; border-radius: 50%; border: 1px solid transparent;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   background: rgba(255, 255, 255, .06); color: var(--t1);
-  transition: left .22s ease-out, top .22s ease-out, width .22s ease-out, height .22s ease-out, background .18s, border-color .18s;
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
 .bolla:active { background: rgba(255, 255, 255, .14); }
@@ -700,8 +699,6 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
 .bolla.scelta { z-index: 1; }
 .bolla.scelta .ms { font-size: calc(var(--u) * 32); }
 .bolla.scelta .bolla-nome { font-size: max(10px, calc(var(--u) * 12.5)); font-weight: 700; }
-#ns-bolle.richiama { animation: richiama .32s ease-in-out; }
-@keyframes richiama { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
 /* Mentre si sceglie la categoria il resto del pannello si toglie */
 .pannello.scegli-cat > :not(.maniglia, .pannello-testa, #ns-bolle) { display: none; }
@@ -724,8 +721,3 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
 .pannello.mov.compattissimo .tasto { height: 36px; }
 .pannello.mov.compattissimo .campo { height: 40px; }
 .pannello.mov.compattissimo .pulsante.pieno { height: 46px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .bolla { transition: none; }
-  #ns-bolle.richiama { animation: none; }
-}
