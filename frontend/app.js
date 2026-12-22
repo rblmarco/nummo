@@ -8,7 +8,7 @@
   'use strict';
 
   /** Versione dell'app mostrata in Impostazioni: si aggiorna a ogni consegna, serve a vedere se il telefono ha l'ultima */
-  const VERSIONE_APP = '12/12/2026 · 3';
+  const VERSIONE_APP = '22/12/2026 · 1';
 
   /* ---------- Service worker: uso offline e aggiornamento automatico (sw.js) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -1219,6 +1219,7 @@
 
   function apriPannello(html, onChiudi) {
     const p = $('#pannello');
+    p.classList.remove('mov', 'scegli-cat');
     if (p.hidden && !passoPannello && !ignoraPop) {
       history.pushState({ nummoPannello: true }, '');
       passoPannello = true;
@@ -1236,6 +1237,7 @@
     const p = $('#pannello');
     if (p.hidden) return;
     p.classList.remove('compatto', 'compattissimo');
+    p.style.setProperty('--largo', Math.min(1, (p.clientWidth - 32) / 366).toFixed(3)); // bolle: 4 per riga anche su schermi stretti
     if (p.scrollHeight > p.clientHeight + 1) p.classList.add('compatto');
     if (p.scrollHeight > p.clientHeight + 1) p.classList.add('compattissimo');
   }
@@ -1459,24 +1461,21 @@
     };
   }
 
-  /** Voci del selettore: sottocategorie (null = "Nessuna"), conti o categorie */
+  /** Voci del selettore a scorrimento: conto della spesa, o conti Da / A di Sposta */
   function listaSelettore(chi) {
     if (chi === 'da') return ns.contiDa;
     if (chi === 'a') return ns.contiA;
-    if (chi === 'sub') return ns.subs.map(function (x) { return x == null ? 'Nessuna' : x; });
-    if (chi === 'conto') return ns.conti.map(function (c) { return c.nome; });
-    return ns.cats.map(function (c) { return c.nome; });
+    return ns.conti.map(function (c) { return c.nome; });
   }
 
   function htmlSelettore(chi) {
     const lista = listaSelettore(chi);
     const conti = chi === 'da' || chi === 'a';
-    const i = chi === 'da' ? ns.daIdx : chi === 'a' ? ns.aIdx : chi === 'sub' ? ns.subIdx : chi === 'conto' ? ns.contoIdx : ns.catIdx;
-    const cat = conti ? null : ns.cats[ns.catIdx];
+    const i = chi === 'da' ? ns.daIdx : chi === 'a' ? ns.aIdx : ns.contoIdx;
     const stc = conti ? stileConto(lista[i]) : null;
-    const col = conti ? stc.colore : chi === 'conto' ? COLORE_CONTO : (cat.colore || '#FFFFFF');
-    const icona = conti ? stc.icona : chi === 'conto' ? 'account_balance_wallet' : (cat.icona || 'category');
-    const etichetta = { sub: 'Sottocategoria', conto: 'Conto', cat: 'Categoria', da: 'Da', a: 'A' }[chi];
+    const col = conti ? stc.colore : COLORE_CONTO;
+    const icona = conti ? stc.icona : 'account_balance_wallet';
+    const etichetta = { conto: 'Conto', da: 'Da', a: 'A' }[chi];
     const v = vociSelettore(lista.length, i);
     const lato = function (k, passo, livello) {
       return k == null ? '' : '<button type="button" class="sel-lato l' + livello + ' vetro-leggero" data-azione="scorri" data-sel="' + chi + '" data-passo="' + passo + '" tabindex="-1">' + esc(lista[k]) + '</button>';
@@ -1498,20 +1497,157 @@
     if (haSub && subMov != null && subs.indexOf(subMov) < 0) subs.unshift(subMov);
     if (haSub && subMov == null && subs.length) subs.unshift(null);
     ns.subs = subs;
-    ns.subIdx = haSub ? Math.max(0, subs.indexOf(subMov)) : 0;
+    // Niente preselezione: -1 = ancora da scegliere (con una sola voce la scelta è ovvia)
+    ns.subIdx = haSub && subs.indexOf(subMov) >= 0 ? subs.indexOf(subMov) : (subs.length === 1 ? 0 : -1);
   }
 
+  /* ---------- Bolle: scelta di sottocategoria e categoria ---------- */
+
+  /** Icone delle sottocategorie: il foglio Categorie non le ha. Prima "Categoria|Sottocategoria", poi il solo nome. */
+  const ICONE_SUB = {
+    'Vestiti': 'checkroom', 'Scarpe': 'steps', 'Abbigliamento|Accessori': 'watch',
+    'Telefono': 'call', 'Abbonamenti|Intrattenimento': 'live_tv', 'Cloud e app': 'cloud',
+    'Carburante': 'local_gas_station', 'Assicurazione': 'verified_user', 'Bollo': 'receipt_long',
+    'Manutenzione e revisione': 'build', 'Pedaggi e parcheggi': 'local_parking', 'Accessori': 'extension',
+    'Multe': 'gavel', 'Acquisto': 'key',
+    'Canoni e commissioni': 'credit_card', 'Imposte di bollo': 'approval', 'Commercialista': 'calculate',
+    'Documenti': 'description', 'Investimenti': 'trending_up',
+    'Luce': 'bolt', 'Gas': 'local_fire_department', 'Internet': 'wifi', 'Tari': 'delete',
+    'Condominio ordinario': 'apartment', 'Condominio straordinario': 'construction', 'Manutenzione': 'handyman',
+    'Arredamento': 'chair', 'Articoli per la casa': 'cleaning_services', 'Piante': 'potted_plant',
+    'Spesa': 'shopping_basket', 'Pranzo fuori': 'lunch_dining', 'Cena fuori': 'dinner_dining', 'Colazione e merende': 'bakery_dining',
+    'Tasse': 'receipt_long', 'Utenze': 'bolt', 'Pratiche affitto': 'contract',
+    'Mezzi pubblici': 'directions_bus', 'Treni': 'train', 'Taxi e sharing': 'local_taxi',
+    'Regali': 'redeem', 'Fiori': 'local_florist', 'Matrimoni ed eventi': 'celebration', 'Donazioni': 'volunteer_activism',
+    'Visite': 'stethoscope', 'Medicine': 'medication', 'Cura personale': 'spa',
+    'Abbonamenti': 'card_membership', 'Attività e ingressi': 'confirmation_number', 'Attrezzatura': 'sports_tennis',
+    'Dispositivi': 'devices', 'Accessori e cavi': 'cable', 'Riparazioni': 'build',
+    'Uscite': 'local_bar', 'Intrattenimento': 'sports_esports', 'Cinema e spettacoli': 'theaters',
+    'Viaggi': 'flight', 'Weekend': 'luggage', 'Neve': 'downhill_skiing',
+    'Mensilità': 'payments', 'Rimborsi': 'undo', 'Buoni pasto': 'lunch_dining', 'Welfare aziendale': 'volunteer_activism',
+    'Canone': 'home', 'Rimborso condominio': 'apartment', 'Remunerazione liquidità': 'savings'
+  };
+  function iconaSub(cat, sub) {
+    return sub == null ? 'block' : ICONE_SUB[cat.nome + '|' + sub] || ICONE_SUB[sub] || cat.icona || 'category';
+  }
+
+  /** Quante bolle per riga (nido d'ape, al massimo 4 per riga) */
+  function righeBolle(n) {
+    const note = { 5: [3, 2], 6: [3, 3], 8: [3, 2, 3], 9: [3, 3, 3], 10: [3, 4, 3] };
+    if (n <= 4) return [n];
+    if (note[n]) return note[n];
+    const righe = [];
+    for (let resto = n, k = 4; resto > 0; k = 7 - k) { righe.push(Math.min(k, resto)); resto -= k; }
+    return righe;
+  }
+
+  /**
+   * Posizione e diametro delle bolle, in unità --u (1 px, meno se il pannello si compatta).
+   * x parte dal centro della riga, y dall'alto. La scelta è più grande e le vicine si spostano un po'.
+   */
+  function posizioniBolle(n, sel) {
+    const D = 86, PX = 91, PY = 79;
+    const righe = righeBolle(n);
+    const punti = [];
+    righe.forEach(function (k, riga) {
+      // righe consecutive con lo stesso numero di bolle: sfalsate di mezzo passo
+      const pari = (riga > 0 && righe[riga - 1] === k) || righe[riga + 1] === k;
+      let sfalsa = pari ? (riga % 2 ? PX / 4 : -PX / 4) : 0;
+      // ultima riga incompleta sotto 4-3-4…: resta sui posti del nido d'ape
+      if (!pari && riga >= 2 && (righe[riga - 1] - k) % 2 === 0) sfalsa = -PX / 2;
+      for (let i = 0; i < k; i++) punti.push({ x: sfalsa + (i - (k - 1) / 2) * PX, y: D / 2 + riga * PY, d: D });
+    });
+    const c = sel >= 0 ? { x: punti[sel].x, y: punti[sel].y } : null;
+    if (c) punti.forEach(function (p, i) {
+      if (i === sel) { p.d = 108; return; }
+      const dx = p.x - c.x, dy = p.y - c.y, l = Math.hypot(dx, dy);
+      p.d = l < 120 ? 78 : 82;
+      if (l < 120) { p.x += dx / l * 5; p.y += dy / l * 5; }
+    });
+    return { punti: punti, alt: D + (righe.length - 1) * PY };
+  }
+
+  /** Voci mostrate nelle bolle: sottocategorie oppure, dopo un tocco sul nome in alto, tutte le categorie */
+  function vociBolle() {
+    if (ns.scegliCat) return { sel: ns.catIdx, voci: ns.cats.map(function (c) { return { nome: c.nome, icona: c.icona || 'category', colore: c.colore || '#FFFFFF' }; }) };
+    const cat = ns.cats[ns.catIdx];
+    return { sel: ns.subIdx, voci: ns.subs.map(function (s) { return { nome: s == null ? 'Nessuna' : s, icona: iconaSub(cat, s), colore: cat.colore || '#FFFFFF' }; }) };
+  }
+
+  function stileBolla(p, colore, scelta) {
+    const u = function (v) { return 'calc(var(--u) * ' + v.toFixed(1) + ')'; };
+    return 'left:calc(50% + var(--u) * ' + (p.x - p.d / 2).toFixed(1) + ');top:' + u(p.y - p.d / 2) + ';width:' + u(p.d) + ';height:' + u(p.d) +
+      (scelta ? ';background:' + tinta(colore, .24) + ';border-color:' + tinta(colore, .55) : '');
+  }
+
+  function htmlBolle() {
+    const v = vociBolle();
+    const pos = posizioniBolle(v.voci.length, v.sel);
+    return '<div class="bolle' + (v.sel >= 0 ? ' con-scelta' : '') + '" role="group" aria-label="' + (ns.scegliCat ? 'Categoria' : 'Sottocategoria') + '" style="height:calc(var(--u) * ' + pos.alt + ')">' +
+      v.voci.map(function (x, i) {
+        const on = i === v.sel;
+        return '<button type="button" class="bolla' + (on ? ' scelta' : '') + '" data-azione="bolla" data-i="' + i + '" aria-pressed="' + on + '" style="' + stileBolla(pos.punti[i], x.colore, on) + '">' +
+          '<span class="ms f" aria-hidden="true"' + (on ? ' style="color:' + esc(x.colore) + '"' : '') + '>' + esc(x.icona) + '</span>' +
+          '<span class="bolla-nome">' + esc(x.nome) + '</span></button>';
+      }).join('') + '</div>';
+  }
+
+  /** Aggiorna le bolle già a schermo senza ricrearle, così la scelta si anima */
+  function aggiornaBolle() {
+    const box = document.querySelector('#ns-bolle .bolle');
+    if (!box) return;
+    const v = vociBolle();
+    const pos = posizioniBolle(v.voci.length, v.sel);
+    box.classList.toggle('con-scelta', v.sel >= 0);
+    box.querySelectorAll('.bolla').forEach(function (el, i) {
+      const on = i === v.sel;
+      el.classList.toggle('scelta', on);
+      el.setAttribute('aria-pressed', on);
+      el.style.cssText = stileBolla(pos.punti[i], v.voci[i].colore, on);
+      el.querySelector('.ms').style.color = on ? v.voci[i].colore : '';
+    });
+  }
+
+  const mancaSub = function () { return ns.subs.length > 0 && ns.subIdx < 0; };
+
+  /** Testa del pannello: categoria, "Da scegliere" / "Modifica" / "Duplica" e pulsante Salva */
   function renderTestaCat() {
     const cat = ns.cats[ns.catIdx];
     const col = cat.colore || '#FFFFFF';
     const ic = document.getElementById('ns-cat-icona');
-    if (ic) {
-      ic.style.background = tinta(col, .132); ic.style.borderColor = tinta(col, .14);
-      ic.innerHTML = '<span class="ms f" aria-hidden="true" style="color:' + esc(col) + '">' + esc(cat.icona || 'category') + '</span>';
-      document.getElementById('ns-cat-nome').textContent = cat.nome;
+    ic.style.background = tinta(col, .132); ic.style.borderColor = tinta(col, .14);
+    ic.innerHTML = '<span class="ms f" aria-hidden="true" style="color:' + esc(col) + '">' + esc(cat.icona || 'category') + '</span>';
+    document.getElementById('ns-cat-nome').textContent = cat.nome;
+    const manca = mancaSub();
+    const sotto = document.getElementById('ns-cat-sotto');
+    sotto.textContent = ns.scegliCat ? 'Scegli categoria' : manca ? 'Da scegliere' : ns.modo === 'modifica' ? 'Modifica' : ns.modo === 'duplica' ? 'Duplica' : '';
+    sotto.classList.toggle('manca', manca && !ns.scegliCat);
+    const b = document.querySelector('.cat-scelta');
+    b.setAttribute('aria-expanded', !!ns.scegliCat);
+    const salva = document.getElementById('ns-salva');
+    salva.classList.toggle('manca', manca);
+    salva.innerHTML = manca ? '<span class="ms f" aria-hidden="true">touch_app</span>Scegli la sottocategoria'
+      : '<span class="ms" aria-hidden="true">check</span>' + (ns.modo === 'modifica' ? 'Salva modifiche' : 'Salva ' + (ns.tipo === 'Entrata' ? 'entrata' : 'spesa'));
+  }
+
+  /** Ridisegna le bolle da capo (cambio di categoria, elenco delle categorie aperto o chiuso) */
+  function renderBolle() {
+    $('#pannello').classList.toggle('scegli-cat', !!ns.scegliCat);
+    document.getElementById('ns-bolle').innerHTML = ns.scegliCat || ns.subs.length ? htmlBolle() : '';
+    renderTestaCat();
+    adattaPannello();
+  }
+
+  function toccaBolla(i) {
+    if (ns.scegliCat) {
+      ns.scegliCat = false;
+      if (i !== ns.catIdx) { ns.catIdx = i; preparaSub(ns.cats[i], null, false); }
+      renderBolle();
+    } else {
+      ns.subIdx = i;
+      aggiornaBolle();
+      renderTestaCat();
     }
-    const box = document.getElementById('ns-sub-box');
-    if (box) box.innerHTML = ns.subs.length ? htmlSelettore('sub') : '';
   }
 
   function scorriSelettore(chi, passo) {
@@ -1519,15 +1655,9 @@
     const n = listaSelettore(chi).length;
     if (n < 2) return;
     const giro = function (i) { return ((i + passo) % n + n) % n; };
-    if (chi === 'sub') ns.subIdx = giro(ns.subIdx);
-    else if (chi === 'da') ns.daIdx = giro(ns.daIdx);
+    if (chi === 'da') ns.daIdx = giro(ns.daIdx);
     else if (chi === 'a') ns.aIdx = giro(ns.aIdx);
-    else if (chi === 'conto') ns.contoIdx = giro(ns.contoIdx);
-    else {
-      ns.catIdx = giro(ns.catIdx);
-      preparaSub(ns.cats[ns.catIdx], null, false);
-      renderTestaCat();
-    }
+    else ns.contoIdx = giro(ns.contoIdx);
     const el = document.getElementById('sel-' + chi);
     if (el) el.outerHTML = htmlSelettore(chi);
   }
@@ -1650,7 +1780,7 @@
   /**
    * Pannello di un movimento.
    * o.modo: 'nuovo' (da Inserisci), 'modifica' o 'duplica' (da Movimenti, con o.mov).
-   * In modifica e duplica compare anche il selettore della categoria.
+   * Sottocategoria a bolle; un tocco sul nome in alto mostra le bolle di tutte le categorie.
    */
   function apriMovimento(o) {
     const mov = o.mov || null;
@@ -1676,21 +1806,19 @@
       data: o.modo === 'duplica' ? isoOggi() : (mov ? mov.data : o.data)
     };
     preparaSub(cats[catIdx], mov ? mov.sottocategoria : null, !!mov);
-    const cat = cats[catIdx];
-    const col = cat.colore || '#FFFFFF';
     const tasti = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', ',', '0', 'canc', '+'];
     const nomiOp = { '÷': 'Diviso', '×': 'Per', '−': 'Meno', '+': 'Più' };
-    const cosa = tipo === 'Entrata' ? 'entrata' : 'spesa';
     apriPannello(
       '<div class="pannello-testa">' +
-        '<span class="tondo" id="ns-cat-icona" style="background:' + tinta(col, .132) + ';border:1px solid ' + tinta(col, .14) + '"><span class="ms f" aria-hidden="true" style="color:' + esc(col) + '">' + esc(cat.icona || 'category') + '</span></span>' +
-        '<span class="nome"><span id="ns-cat-nome">' + esc(cat.nome) + '</span>' + (o.modo === 'nuovo' ? '' : '<span class="nome-modo">' + (o.modo === 'modifica' ? 'Modifica' : 'Duplica') + '</span>') + '</span>' +
+        '<button type="button" class="cat-scelta" data-azione="cambia-cat" aria-expanded="false" title="Cambia categoria">' +
+          '<span class="tondo" id="ns-cat-icona"></span>' +
+          '<span class="cat-testo"><span class="cat-riga"><span id="ns-cat-nome"></span><span class="ms" aria-hidden="true">expand_more</span></span>' +
+          '<span class="nome-modo" id="ns-cat-sotto"></span></span></button>' +
         '<label class="capsula-data vetro-leggero" id="ns-data"><span class="ms" aria-hidden="true">calendar_today</span><span class="data-testo"></span>' +
           '<input type="date" id="ns-data-input" value="' + ns.data + '" required></label>' +
         '<button type="button" class="tondo vetro-leggero" data-azione="chiudi" aria-label="Chiudi"><span class="ms" aria-hidden="true">close</span></button>' +
       '</div>' +
-      (o.modo === 'nuovo' ? '' : htmlSelettore('cat')) +
-      '<div id="ns-sub-box">' + (ns.subs.length ? htmlSelettore('sub') : '') + '</div>' +
+      '<div id="ns-bolle"></div>' +
       (conti.length >= 2 ? htmlSelettore('conto') : '') +
       '<div class="importo" id="ns-importo" aria-live="polite"></div>' +
       '<label class="campo vetro"><span class="ms" aria-hidden="true">edit_note</span><span class="sr">Nota</span>' +
@@ -1701,12 +1829,13 @@
         const op = OPERATORI.indexOf(k) >= 0;
         return '<button type="button" class="tasto ' + (op ? 'op' : 'vetro-leggero') + '" data-tasto="' + k + '"' + (op ? ' aria-label="' + nomiOp[k] + '"' : '') + '>' + k + '</button>';
       }).join('') + '</div>' +
-      '<button type="button" class="pulsante pieno" data-azione="salva-movimento"><span class="ms" aria-hidden="true">check</span>' +
-        (o.modo === 'modifica' ? 'Salva modifiche' : 'Salva ' + cosa) + '</button>',
+      '<button type="button" class="pulsante pieno" id="ns-salva" data-azione="salva-movimento"></button>',
       function () { ns = null; }
     );
+    $('#pannello').classList.add('mov');
     renderImporto();
     renderData();
+    renderBolle();
   }
 
   /** Pannello Sposta da Inserisci: da Liquidità (conto predefinito) verso il conto toccato */
@@ -1767,6 +1896,12 @@
 
   async function azioneSalvaMovimento() {
     if (!ns) return;
+    if (!ns.sposta && mancaSub()) {
+      avviso('Scegli la sottocategoria', true);
+      const box = document.getElementById('ns-bolle');
+      box.classList.remove('richiama'); void box.offsetWidth; box.classList.add('richiama');
+      return;
+    }
     const importo = calcola(ns.expr);
     if (importo == null || importo <= 0) {
       avviso(importo != null && importo < 0 ? "Il risultato è negativo: controlla l'operazione" : 'Inserisci un importo', true);
@@ -1907,6 +2042,8 @@
     }
     else if (a === 'tipo') { stato.tipo = el.dataset.tipo; render(); }
     else if (a === 'scambia-tipo') { stato.tipo = TIPO_DOPO[stato.tipo] || 'Spesa'; render(); }
+    else if (a === 'bolla' && ns) toccaBolla(+el.dataset.i);
+    else if (a === 'cambia-cat' && ns) { ns.scegliCat = !ns.scegliCat; renderBolle(); }
     else if (a === 'scorri') scorriSelettore(el.dataset.sel, +el.dataset.passo);
     else if (a === 'tag' && ns) {
       const t = el.dataset.tag;

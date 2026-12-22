@@ -664,3 +664,68 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
 .sposta-conti { display: flex; flex-direction: column; }
 .sposta-conti .sel-centro { max-width: 340px; }
 .sposta-freccia { align-self: center; margin: -6px 0; font-size: 20px; color: var(--t3); }
+
+/* ---------- Pannello Nuova spesa / Modifica: scelta a bolle ----------
+   Bolle a nido d'ape in unità --u: neutre, solo la scelta prende il colore della categoria e si ingrandisce. */
+
+.pannello { --largo: 1; --fitta: 1; --u: calc(1px * var(--largo) * var(--fitta)); }
+.pannello.mov { gap: 10px; padding-bottom: 14px; }
+.cat-scelta { display: flex; align-items: center; gap: 10px; flex-grow: 1; min-width: 0; height: 44px; text-align: left; }
+.cat-scelta .tondo { width: 40px; height: 40px; border-radius: 20px; border: 1px solid transparent; }
+.cat-scelta .tondo .ms { font-size: 22px; }
+.cat-testo { display: flex; flex-direction: column; min-width: 0; }
+.cat-riga { display: flex; align-items: center; gap: 2px; font: 600 17px/21px var(--font); min-width: 0; }
+.cat-riga > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-riga .ms { flex-shrink: 0; font-size: 20px; color: var(--t2); transition: transform .18s; }
+.cat-scelta[aria-expanded="true"] .cat-riga .ms { transform: rotate(180deg); }
+.nome-modo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nome-modo.manca { color: var(--attesa); }
+.nome-modo:empty { display: none; }
+
+#ns-bolle:empty { display: none; }
+.bolle { position: relative; margin: 4px 0; }
+.bolla {
+  position: absolute; border-radius: 50%; border: 1px solid transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  background: rgba(255, 255, 255, .06); color: var(--t1);
+  transition: left .22s ease-out, top .22s ease-out, width .22s ease-out, height .22s ease-out, background .18s, border-color .18s;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.bolla:active { background: rgba(255, 255, 255, .14); }
+.bolla .ms { font-size: calc(var(--u) * 25); color: var(--t2); }
+.bolla-nome { font: 500 max(9px, calc(var(--u) * 11))/1.12 var(--font); letter-spacing: -.1px; text-align: center; padding: 0 2px; max-width: 100%; }
+.bolle.con-scelta .bolla:not(.scelta) { color: rgba(235, 235, 245, .74); }
+.bolle.con-scelta .bolla:not(.scelta) .ms { font-size: calc(var(--u) * 21); }
+.bolle.con-scelta .bolla:not(.scelta) .bolla-nome { font-size: max(8.5px, calc(var(--u) * 10.5)); }
+.bolla.scelta { z-index: 1; }
+.bolla.scelta .ms { font-size: calc(var(--u) * 32); }
+.bolla.scelta .bolla-nome { font-size: max(10px, calc(var(--u) * 12.5)); font-weight: 700; }
+#ns-bolle.richiama { animation: richiama .32s ease-in-out; }
+@keyframes richiama { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* Mentre si sceglie la categoria il resto del pannello si toglie */
+.pannello.scegli-cat > :not(.maniglia, .pannello-testa, #ns-bolle) { display: none; }
+
+.pulsante.pieno.manca { background: rgba(232, 195, 106, .14); color: var(--attesa); }
+
+.pannello.mov .importo { min-height: 50px; padding: 0; }
+.pannello.mov .importo-num { font-size: 44px; line-height: 50px; }
+.pannello.mov .importo-num.lungo { font-size: 36px; }
+.pannello.mov .importo-num.lunghissimo { font-size: 28px; }
+.pannello.mov .campo { height: 44px; }
+.pannello.mov .tag-chip { gap: 6px; }
+.pannello.mov .chip { height: 30px; padding: 0 10px; border-radius: 15px; font-size: 12.5px; }
+.pannello.mov .tastierino { gap: 6px; }
+.pannello.mov .tasto { height: 42px; font-size: 22px; }
+.pannello.mov .pulsante.pieno { height: 50px; }
+.pannello.mov.compatto { --fitta: .93; gap: 8px; }
+.pannello.mov.compatto .tasto { height: 40px; }
+.pannello.mov.compattissimo { --fitta: .86; gap: 6px; padding-bottom: 10px; }
+.pannello.mov.compattissimo .tasto { height: 36px; }
+.pannello.mov.compattissimo .campo { height: 40px; }
+.pannello.mov.compattissimo .pulsante.pieno { height: 46px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bolla { transition: none; }
+  #ns-bolle.richiama { animation: none; }
+}

@@ -90,12 +90,14 @@ Tre schermate dalla barra in basso (Inserisci, Movimenti, Impostazioni) più il 
 ### 2. Nuova spesa (pannello dal basso)
 - Alto quanto il contenuto, sopra la schermata oscurata. Se non ci sta si compatta (spazi e tasti più piccoli); scorre solo come ultima risorsa. Le sue parti non si sovrappongono mai.
 - Intestazione: categoria, data in una capsula (calendario del telefono, anche futura: capsula in accento), pulsante chiudi.
-- Due selettori a scorrimento uno sopra l'altro: sottocategoria e conto. Scelta al centro (capsula grande), opzioni ai lati sfumate; si trascinano col dito (una voce ogni circa 80 px) o si toccano le voci laterali; lista circolare, con 2 sole voci si vede solo quella a destra. Categorie senza sottocategorie: solo il conto. Il selettore del conto compare solo con almeno due conti di spesa attivi: con il solo conto Liquidità non si vede.
-- Sottocategoria sempre scelta: si propone la prima dell'elenco.
+- **Sottocategoria a bolle** (in prova dal 22/12/2026): tutte visibili insieme in un nido d'ape, con icona e nome. Le bolle sono neutre; quella scelta si ingrandisce e prende il colore della categoria.
+- La sottocategoria non è mai preselezionata: finché manca, sotto il nome della categoria c'è "Da scegliere", il pulsante dice "Scegli la sottocategoria" e non salva. Se la categoria ne ha una sola è già scelta; le categorie senza sottocategorie non mostrano bolle.
+- Un tocco sul nome della categoria in alto mostra le bolle di tutte le categorie (il resto del pannello si toglie): importo, nota, tag e data restano, la sottocategoria va scelta di nuovo.
+- Selettore del conto a scorrimento, solo con almeno due conti di spesa attivi: con il solo conto Liquidità non si vede. Scelta al centro, opzioni ai lati; si trascina o si toccano le voci laterali.
 - Importo grande su una riga, nota sulla riga sotto. Nessun suggerimento automatico.
 - Tag su due righe, selezionabili; si salvano in coda alla nota, nell'ordine del foglio Tag.
 - Tastierino con virgola e operazioni ÷ × − +: al massimo 2 decimali, il risultato del calcolo compare sotto l'importo; un importo zero o negativo non si salva. Poi Salva spesa (o Salva entrata).
-- In modifica e in duplica (da Movimenti) c'è anche il selettore Categoria sopra la sottocategoria; in modifica il pulsante è "Salva modifiche".
+- In modifica e in duplica (da Movimenti) il pannello è lo stesso, con la sottocategoria del movimento già scelta; in modifica il pulsante è "Salva modifiche".
 
 ### 2b. Sposta (pannello dal basso)
 - Testa: icona blu con le frecce, "Sposta", data, chiudi. Selettori a scorrimento **Da** (proposto il conto predefinito, Liquidità) e **A** (il conto toccato), con una freccia in mezzo; elencano tutti i conti attivi. Poi importo, nota (senza tag), tastierino e "Salva spostamento". Da e A devono essere diversi.

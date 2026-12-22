@@ -1,6 +1,6 @@
 # Stato del progetto nummo
 
-Ultimo aggiornamento: 13/12/2026
+Ultimo aggiornamento: 22/12/2026
 
 **Fase attuale**: app principale completa e provata sul telefono con il vero Bilanci API (Movimenti, installazione, uso offline, aggiornamento). In corso la prova in parallelo a 1Money. Prossimo passo: giorno di cambio.
 
@@ -73,8 +73,13 @@ Ultimo aggiornamento: 13/12/2026
 - [x] **Movimenti, ordine nello stesso giorno**: la spesa inserita per ultima va in cima al giorno. Causa: dopo l'invio l'app metteva il movimento confermato (e quelli in coda) in fondo alla copia locale, finché la sincronizzazione successiva non ricaricava l'ordine del foglio. Ora si usa sempre l'ordine del foglio (righe nuove in cima): movimenti nuovi in testa, modifiche al loro posto. Niente modifiche a Bilanci API
 - [x] **Icona nella barra delle schede e delle applicazioni del computer** (fatto il 12/12/2026 per la dashboard, variante B "disco tondo" scelta dall'utente su un'anteprima: `bilanci-512.png`, `bilanci-192.png`, `bilanci-favicon-32.png` ritagliati a cerchio con sfondo trasparente; `bilanci-apple-touch-icon.png` resta quadrata perché iOS riempie di nero la trasparenza. Icone di nummo lasciate com'erano: per l'utente nummo è a posto): oggi si vede un quadrato scuro attorno all'anello, perché `favicon-32.png`, `icon-192.png` e `icon-512.png` hanno lo sfondo pieno (`#0D0F13` con le sfumature, vedi `icons/icona.svg`). L'utente vuole solo l'icona tonda colorata, senza quadrato, come quella di FatSecret: favicon e icone `any` con sfondo trasparente; l'icona `maskable` per Android resta con lo sfondo pieno. Lo screenshot dell'utente mostra "Bilanci": le icone `bilanci-*.png` della dashboard hanno lo stesso sfondo, quindi da sistemare anche quelle (verificare con l'utente). Anteprima prima del codice
 
+### 7. Scelta della sottocategoria (richiesta il 22/12/2026)
+- [x] Sottocategorie e categorie a bolle al posto dei selettori a scorrimento, senza preselezione (provato solo con un Bilanci API finto)
+- [ ] **Prova di qualche giorno sul telefono**: l'utente decide se tenere le bolle. Se non convince, alternative nel canvas "nummo – scelta della categoria": B capsule, C tessere; per tornare ai selettori basta annullare il commit
+
 ## Punti aperti
 
+- **Bolle delle categorie**: grigie come quelle delle sottocategorie, oppure con i colori di Inserisci? Da decidere durante la prova.
 - **`#solobeni`**: come trattare in nummo le righe con questo tag (vedi Da fare, punto 4). Rimandato dall'utente.
 
 ## Decisioni prese
@@ -113,9 +118,11 @@ Ultimo aggiornamento: 13/12/2026
 | 12/12/2026 | Foglio dei movimenti rinominato `Dati nummo` (era `Dati nummo (prova)`): è il foglio definitivo, letto da nummo e dalla dashboard; `Dati 1Money` resta come archivio |
 | 12/12/2026 | Sposta: conti del foglio Conti (Liquidità → Investimento breve termine, Investimento lungo termine, Previdenza fondi aperti); il PAC si registra come una cifra unica verso il lungo termine; in Inserisci i conti con quanto spostato nel periodo (netto) e l'anello "Spostati da Liquidità", senza Liquidità (niente saldo di partenza; il disinvestimento resta un'entrata con guadagno o perdita); in Movimenti icona blu, senza segno, fuori dai totali; filtro "Tutti gli spostamenti" più il gruppo Spostamenti per conto. Storico di 1Money in una fase 2 |
 | 12/12/2026 | Sposta, fase 2: abbinamento dei conti di 1Money. Directa SWDA/EIMI/EGOV, oro e argento → Investimento lungo termine; Directa XEON → Investimento breve termine; Allianz Insieme (fondo aperto) → Previdenza fondi aperti; tutti da Liquidità. Giroconti tra conti di liquidità (conti deposito ING e Revolut, ricariche Revolut, rientro dal conto deposito) tolti: non si tracciano. PAC del mese e PIC lungo termine in una riga unica (ID della prima riga del gruppo). Bilanci API legge tutti i trasferimenti, non solo `FONTE` = `app` |
+| 22/12/2026 | In prova: sottocategoria scelta da bolle in stile Apple Watch (variante A tra tre), neutre con la sola scelta colorata e più grande; mai preselezionata, senza scelta non si salva. Sostituisce i selettori a scorrimento di sottocategoria e categoria e "si propone la prima" del 25/11 |
 
 ## Registro
 
+- **22/12/2026** – Nuova spesa, modifica e duplica: bolle per sottocategoria e categoria (`posizioniBolle()`, `htmlBolle()`, `toccaBolla()`, `ICONE_SUB` in `frontend/app.js`), controllo della sottocategoria mancante in `azioneSalvaMovimento()`, stile `.pannello.mov`; `VERSIONE_APP` 22/12/2026 · 1. Nessuna modifica a Bilanci API. Provato in Chrome headless con un Bilanci API finto a 412×891 (barre di 24 e 48 px), 412×780 e 360×740: tutte le categorie senza scorrimento né bolle sovrapposte, salvataggio, modifica, movimenti senza sottocategoria o con voci non più attive, Entrate, Sposta. Non provato sul telefono.
 - **13/12/2026** – Aggiunta `INSTALLA.md`: guida in italiano semplice per far usare nummo ad altri, ognuno con il proprio Google Sheet e il proprio Bilanci API (stesso indirizzo GitHub Pages, URL e chiave propri). Include la rinomina della scheda `Dati nummo (prova)` creata da `setupFogli`, la personalizzazione di Categorie, Conti e Tag e gli aggiornamenti del backend. Link in `README.md`. Nessuna modifica al codice.
 - **12/12/2026** – Sposta, fase 2 provata dall'utente: CSV rimappato importato su `Dati nummo`, Bilanci API aggiornato (Nuova versione del deployment); in nummo si vedono gli spostamenti storici. Funziona.
 - **12/12/2026** – Sposta, fase 2: i 70 trasferimenti dello storico di 1Money diventano 23 righe (20 verso Investimento lungo termine, 1 verso breve termine, 2 verso Previdenza fondi aperti); tolti 12 giroconti di liquidità, unite 35 righe di PAC e PIC. CSV rimappato consegnato all'utente, da importare su `Dati nummo` (svuotando prima il foglio). `backend/Code.gs`: tolto il filtro `FONTE` = `app` sui trasferimenti, aggiornato il commento su `SHEET_NAME`: **da incollare nel progetto Apps Script di Bilanci API con Nuova versione del deployment**. Non provato con il vero Bilanci API.
