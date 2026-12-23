@@ -465,7 +465,7 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
   background: var(--tag-fondo); border: 1px solid var(--tag-bordo); color: var(--t1);
 }
 /* Righe dei tag decise da distribuisciTag(): riempiono la larghezza, i tag si allargano o si stringono */
-.tag-riga { display: flex; gap: inherit; width: 100%; }
+.tag-riga { display: flex; gap: 4px; width: 100%; }
 .tag-riga .chip { flex: 1 1 auto; justify-content: center; padding: 0 4px; }
 .tag-chip.misura .tag-riga { display: contents; }
 .tag-chip.misura .chip { flex: none; }
@@ -713,9 +713,8 @@ button.riga:active, a.riga:active { background: rgba(255, 255, 255, .05); }
 .pannello.mov .importo-num.lungo { font-size: 36px; }
 .pannello.mov .importo-num.lunghissimo { font-size: 28px; }
 .pannello.mov .campo { height: 44px; }
-.pannello.mov .tag-chip { gap: 6px; }
+.pannello.mov .tag-chip { gap: 6px 4px; }
 .pannello.mov .chip { height: 30px; padding: 0 4px; border-radius: 15px; font-size: 12.5px; }
-.pannello.mov .misura .chip { padding: 0 10px; }
 .pannello.mov .tastierino { gap: 6px; }
 .pannello.mov .tasto { height: 42px; font-size: 22px; }
 .pannello.mov .pulsante.pieno { height: 50px; }

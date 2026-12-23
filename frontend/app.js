@@ -8,7 +8,7 @@
   'use strict';
 
   /** Versione dell'app mostrata in Impostazioni: si aggiorna a ogni consegna, serve a vedere se il telefono ha l'ultima */
-  const VERSIONE_APP = '23/12/2026 · 1';
+  const VERSIONE_APP = '23/12/2026 · 2';
 
   /* ---------- Service worker: uso offline e aggiornamento automatico (sw.js) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -1705,14 +1705,17 @@
 
   /**
    * Tag su meno righe possibile, nell'ordine del foglio e con righe di lunghezza simile.
-   * Le righe si calcolano sui tag non scelti: toccandone uno la disposizione non cambia.
+   * Il numero di righe si calcola con i tag alla misura minima (.misura: margini interni e distanza ridotti);
+   * lo spazio che avanza li riallarga fino a riempire la riga.
    */
   function distribuisciTag() {
     const box = document.getElementById('ns-tag');
     if (!box || !box.clientWidth) return;
     const chip = Array.from(box.querySelectorAll('.chip'));
-    const largo = box.clientWidth, gap = parseFloat(getComputedStyle(box).rowGap) || 0, n = chip.length;
+    const largo = box.clientWidth, n = chip.length;
+    chip.forEach(function (c) { c.style.flexBasis = ''; }); // via le larghezze della misura precedente
     box.classList.add('misura');
+    const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
     const w = chip.map(function (c) { return c.getBoundingClientRect().width; });
     box.classList.remove('misura');
     // migliore[i]: divisione dei primi i tag con meno righe e, a parità, con le righe più simili (somma dei quadrati)
