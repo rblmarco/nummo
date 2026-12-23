@@ -1,6 +1,6 @@
 # Stato del progetto nummo
 
-Ultimo aggiornamento: 22/12/2026
+Ultimo aggiornamento: 23/12/2026
 
 **Fase attuale**: app principale completa e provata sul telefono con il vero Bilanci API (Movimenti, installazione, uso offline, aggiornamento). In corso la prova in parallelo a 1Money. Prossimo passo: giorno di cambio.
 
@@ -119,9 +119,11 @@ Ultimo aggiornamento: 22/12/2026
 | 12/12/2026 | Sposta: conti del foglio Conti (Liquidità → Investimento breve termine, Investimento lungo termine, Previdenza fondi aperti); il PAC si registra come una cifra unica verso il lungo termine; in Inserisci i conti con quanto spostato nel periodo (netto) e l'anello "Spostati da Liquidità", senza Liquidità (niente saldo di partenza; il disinvestimento resta un'entrata con guadagno o perdita); in Movimenti icona blu, senza segno, fuori dai totali; filtro "Tutti gli spostamenti" più il gruppo Spostamenti per conto. Storico di 1Money in una fase 2 |
 | 12/12/2026 | Sposta, fase 2: abbinamento dei conti di 1Money. Directa SWDA/EIMI/EGOV, oro e argento → Investimento lungo termine; Directa XEON → Investimento breve termine; Allianz Insieme (fondo aperto) → Previdenza fondi aperti; tutti da Liquidità. Giroconti tra conti di liquidità (conti deposito ING e Revolut, ricariche Revolut, rientro dal conto deposito) tolti: non si tracciano. PAC del mese e PIC lungo termine in una riga unica (ID della prima riga del gruppo). Bilanci API legge tutti i trasferimenti, non solo `FONTE` = `app` |
 | 22/12/2026 | In prova: sottocategoria scelta da bolle in stile Apple Watch (variante A tra tre), neutre con la sola scelta colorata e più grande; mai preselezionata, senza scelta non si salva. Sostituisce i selettori a scorrimento di sottocategoria e categoria e "si propone la prima" del 25/11 |
+| 23/12/2026 | Tag in Nuova spesa e modifica: righe equilibrate a tutta larghezza sul minor numero di righe possibile (tre con i tag di oggi), nell'ordine del foglio; tag scelto con il colore della categoria al posto di tinta accento e spunta. Scartata la versione a due righe con margini più stretti |
 
 ## Registro
 
+- **23/12/2026** – Tag distribuiti in righe equilibrate (`distribuisciTag()`, `.tag-riga`) e tag scelto con il colore della categoria (`--tag-fondo`, `--tag-bordo` impostati in `renderTestaCat()`); `VERSIONE_APP` 23/12/2026 · 1. Nessuna modifica a Bilanci API. Provato in Chrome headless con un Bilanci API finto a 412, 384 e 360 px, compreso il cambio di categoria; da provare sul telefono.
 - **22/12/2026** – Bolle senza animazione: dopo la prima prova sul telefono l'utente l'ha trovata macchinosa e lenta. Tolte le transizioni e lo scossone quando manca la sottocategoria (resta il messaggio); `VERSIONE_APP` 22/12/2026 · 2. Provato in Chrome headless con un Bilanci API finto.
 - **22/12/2026** – Nuova spesa, modifica e duplica: bolle per sottocategoria e categoria (`posizioniBolle()`, `htmlBolle()`, `toccaBolla()`, `ICONE_SUB` in `frontend/app.js`), controllo della sottocategoria mancante in `azioneSalvaMovimento()`, stile `.pannello.mov`; `VERSIONE_APP` 22/12/2026 · 1. Nessuna modifica a Bilanci API. Provato in Chrome headless con un Bilanci API finto a 412×891 (barre di 24 e 48 px), 412×780 e 360×740: tutte le categorie senza scorrimento né bolle sovrapposte, salvataggio, modifica, movimenti senza sottocategoria o con voci non più attive, Entrate, Sposta. Non provato sul telefono.
 - **13/12/2026** – Aggiunta `INSTALLA.md`: guida in italiano semplice per far usare nummo ad altri, ognuno con il proprio Google Sheet e il proprio Bilanci API (stesso indirizzo GitHub Pages, URL e chiave propri). Include la rinomina della scheda `Dati nummo (prova)` creata da `setupFogli`, la personalizzazione di Categorie, Conti e Tag e gli aggiornamenti del backend. Link in `README.md`. Nessuna modifica al codice.

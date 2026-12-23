@@ -95,7 +95,7 @@ Tre schermate dalla barra in basso (Inserisci, Movimenti, Impostazioni) più il 
 - Un tocco sul nome della categoria in alto mostra le bolle di tutte le categorie (il resto del pannello si toglie): importo, nota, tag e data restano, la sottocategoria va scelta di nuovo.
 - Selettore del conto a scorrimento, solo con almeno due conti di spesa attivi: con il solo conto Liquidità non si vede. Scelta al centro, opzioni ai lati; si trascina o si toccano le voci laterali.
 - Importo grande su una riga, nota sulla riga sotto. Nessun suggerimento automatico.
-- Tag su due righe, selezionabili; si salvano in coda alla nota, nell'ordine del foglio Tag.
+- Tag distribuiti in modo equilibrato sul minor numero di righe possibile, selezionabili (il tag scelto prende il colore della categoria); si salvano in coda alla nota, nell'ordine del foglio Tag.
 - Tastierino con virgola e operazioni ÷ × − +: al massimo 2 decimali, il risultato del calcolo compare sotto l'importo; un importo zero o negativo non si salva. Poi Salva spesa (o Salva entrata).
 - In modifica e in duplica (da Movimenti) il pannello è lo stesso, con la sottocategoria del movimento già scelta; in modifica il pulsante è "Salva modifiche".
 

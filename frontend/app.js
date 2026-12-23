@@ -8,7 +8,7 @@
   'use strict';
 
   /** Versione dell'app mostrata in Impostazioni: si aggiorna a ogni consegna, serve a vedere se il telefono ha l'ultima */
-  const VERSIONE_APP = '22/12/2026 · 2';
+  const VERSIONE_APP = '23/12/2026 · 1';
 
   /* ---------- Service worker: uso offline e aggiornamento automatico (sw.js) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -1238,10 +1238,12 @@
     if (p.hidden) return;
     p.classList.remove('compatto', 'compattissimo');
     p.style.setProperty('--largo', Math.min(1, (p.clientWidth - 32) / 366).toFixed(3)); // bolle: 4 per riga anche su schermi stretti
+    distribuisciTag();
     if (p.scrollHeight > p.clientHeight + 1) p.classList.add('compatto');
     if (p.scrollHeight > p.clientHeight + 1) p.classList.add('compattissimo');
   }
   window.addEventListener('resize', adattaPannello);
+  if (document.fonts) document.fonts.addEventListener('loadingdone', adattaPannello); // le larghezze dei tag dipendono dal font
 
   function chiudiPannello() {
     $('#pannello').hidden = true;
@@ -1618,6 +1620,11 @@
     ic.style.background = tinta(col, .132); ic.style.borderColor = tinta(col, .14);
     ic.innerHTML = '<span class="ms f" aria-hidden="true" style="color:' + esc(col) + '">' + esc(cat.icona || 'category') + '</span>';
     document.getElementById('ns-cat-nome').textContent = cat.nome;
+    const boxTag = document.getElementById('ns-tag');
+    if (boxTag) { // tag scelti con il colore della categoria, come le bolle
+      boxTag.style.setProperty('--tag-fondo', tinta(col, .34));
+      boxTag.style.setProperty('--tag-bordo', tinta(col, .75));
+    }
     const manca = mancaSub();
     const sotto = document.getElementById('ns-cat-sotto');
     sotto.textContent = ns.scegliCat ? 'Scegli categoria' : manca ? 'Da scegliere' : ns.modo === 'modifica' ? 'Modifica' : ns.modo === 'duplica' ? 'Duplica' : '';
@@ -1692,8 +1699,42 @@
       const on = ns.tag.has(t.tag);
       return '<button type="button" class="chip ' + (on ? 'scelto' : 'vetro-leggero') + '" data-azione="tag" data-tag="' + esc(t.tag) + '" aria-pressed="' + on + '"' +
         (t.etichetta ? ' title="' + esc(t.etichetta) + '"' : '') + '>' +
-        (on ? '<span class="ms" aria-hidden="true">check</span>' : '') + esc(t.tag) + '</button>';
+        esc(t.tag) + '</button>';
     }).join('') + '</div>';
+  }
+
+  /**
+   * Tag su meno righe possibile, nell'ordine del foglio e con righe di lunghezza simile.
+   * Le righe si calcolano sui tag non scelti: toccandone uno la disposizione non cambia.
+   */
+  function distribuisciTag() {
+    const box = document.getElementById('ns-tag');
+    if (!box || !box.clientWidth) return;
+    const chip = Array.from(box.querySelectorAll('.chip'));
+    const largo = box.clientWidth, gap = parseFloat(getComputedStyle(box).rowGap) || 0, n = chip.length;
+    box.classList.add('misura');
+    const w = chip.map(function (c) { return c.getBoundingClientRect().width; });
+    box.classList.remove('misura');
+    // migliore[i]: divisione dei primi i tag con meno righe e, a parità, con le righe più simili (somma dei quadrati)
+    const migliore = [{ righe: 0, costo: 0, da: 0 }];
+    for (let i = 1; i <= n; i++) {
+      let somma = -gap;
+      for (let j = i - 1; j >= 0; j--) {
+        somma += w[j] + gap;
+        if (somma > largo && j < i - 1) break;
+        const righe = migliore[j].righe + 1, costo = migliore[j].costo + somma * somma, m = migliore[i];
+        if (!m || righe < m.righe || (righe === m.righe && costo < m.costo)) migliore[i] = { righe: righe, costo: costo, da: j };
+      }
+    }
+    const gruppi = [];
+    for (let i = n; i > 0; i = migliore[i].da) gruppi.unshift(chip.slice(migliore[i].da, i));
+    chip.forEach(function (c, i) { c.style.flexBasis = w[i].toFixed(1) + 'px'; });
+    box.replaceChildren.apply(box, gruppi.map(function (g) {
+      const r = document.createElement('div');
+      r.className = 'tag-riga';
+      r.append.apply(r, g);
+      return r;
+    }));
   }
 
   /** Pannello per una spesa nuova da Inserisci */
@@ -2046,7 +2087,10 @@
     else if (a === 'tag' && ns) {
       const t = el.dataset.tag;
       if (ns.tag.has(t)) ns.tag.delete(t); else ns.tag.add(t);
-      $('#ns-tag').outerHTML = htmlTag();
+      const on = ns.tag.has(t);
+      el.classList.toggle('scelto', on);
+      el.classList.toggle('vetro-leggero', !on);
+      el.setAttribute('aria-pressed', on);
     }
     else if (a === 'salva-movimento') azioneSalvaMovimento();
     else if (a === 'collegamento') apriCollegamento();
