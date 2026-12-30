@@ -90,7 +90,7 @@ Tre schermate dalla barra in basso (Inserisci, Movimenti, Impostazioni) più il 
 ### 2. Nuova spesa (pannello dal basso)
 - Alto quanto il contenuto, sopra la schermata oscurata. Se non ci sta si compatta (spazi e tasti più piccoli); scorre solo come ultima risorsa. Le sue parti non si sovrappongono mai.
 - Intestazione: categoria, data in una capsula (calendario del telefono, anche futura: capsula in accento), pulsante chiudi.
-- **Sottocategoria a bolle** (in prova dal 22/12/2026): tutte visibili insieme in un nido d'ape, con icona e nome. Le bolle sono neutre; quella scelta si ingrandisce e prende il colore della categoria.
+- **Sottocategoria a bolle** (dal 22/12/2026, confermate il 30/12/2026): tutte visibili insieme in un nido d'ape, con icona e nome. Le bolle sono neutre; quella scelta si ingrandisce e prende il colore della categoria.
 - La sottocategoria non è mai preselezionata: finché manca, sotto il nome della categoria c'è "Da scegliere", il pulsante dice "Scegli la sottocategoria" e non salva. Se la categoria ne ha una sola è già scelta; le categorie senza sottocategorie non mostrano bolle.
 - Un tocco sul nome della categoria in alto mostra le bolle di tutte le categorie (il resto del pannello si toglie): importo, nota, tag e data restano, la sottocategoria va scelta di nuovo.
 - Selettore del conto a scorrimento, solo con almeno due conti di spesa attivi: con il solo conto Liquidità non si vede. Scelta al centro, opzioni ai lati; si trascina o si toccano le voci laterali.

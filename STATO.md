@@ -1,8 +1,8 @@
 # Stato del progetto nummo
 
-Ultimo aggiornamento: 23/12/2026
+Ultimo aggiornamento: 30/12/2026
 
-**Fase attuale**: app principale completa e provata sul telefono con il vero Bilanci API (Movimenti, installazione, uso offline, aggiornamento). In corso la prova in parallelo a 1Money. Prossimo passo: giorno di cambio.
+**Fase attuale**: app principale completa e provata sul telefono con il vero Bilanci API (Movimenti, installazione, uso offline, aggiornamento). Passaggio da 1Money concluso (12/12/2026).
 
 ## Da dove riprendere
 
@@ -75,11 +75,10 @@ Ultimo aggiornamento: 23/12/2026
 
 ### 7. Scelta della sottocategoria (richiesta il 22/12/2026)
 - [x] Sottocategorie e categorie a bolle al posto dei selettori a scorrimento, senza preselezione (provato solo con un Bilanci API finto)
-- [ ] **Prova di qualche giorno sul telefono**: l'utente decide se tenere le bolle. Se non convince, alternative nel canvas "nummo – scelta della categoria": B capsule, C tessere; per tornare ai selettori basta annullare il commit
+- [x] Prova di qualche giorno sul telefono: l'utente tiene le bolle (30/12/2026)
 
 ## Punti aperti
 
-- **Bolle delle categorie**: grigie come quelle delle sottocategorie, oppure con i colori di Inserisci? Da decidere durante la prova.
 - **`#solobeni`**: come trattare in nummo le righe con questo tag (vedi Da fare, punto 4). Rimandato dall'utente.
 
 ## Decisioni prese
@@ -120,9 +119,11 @@ Ultimo aggiornamento: 23/12/2026
 | 12/12/2026 | Sposta, fase 2: abbinamento dei conti di 1Money. Directa SWDA/EIMI/EGOV, oro e argento → Investimento lungo termine; Directa XEON → Investimento breve termine; Allianz Insieme (fondo aperto) → Previdenza fondi aperti; tutti da Liquidità. Giroconti tra conti di liquidità (conti deposito ING e Revolut, ricariche Revolut, rientro dal conto deposito) tolti: non si tracciano. PAC del mese e PIC lungo termine in una riga unica (ID della prima riga del gruppo). Bilanci API legge tutti i trasferimenti, non solo `FONTE` = `app` |
 | 22/12/2026 | In prova: sottocategoria scelta da bolle in stile Apple Watch (variante A tra tre), neutre con la sola scelta colorata e più grande; mai preselezionata, senza scelta non si salva. Sostituisce i selettori a scorrimento di sottocategoria e categoria e "si propone la prima" del 25/11 |
 | 23/12/2026 | Tag in Nuova spesa e modifica: righe equilibrate a tutta larghezza sempre sul minor numero di righe possibile, stringendo i margini interni dei tag prima di aggiungerne una (due righe con i tag di oggi), nell'ordine del foglio; tag scelto con il colore della categoria al posto di tinta accento e spunta. Scartata la versione a tre righe con tag più larghi |
+| 30/12/2026 | Bolle per sottocategoria e categoria confermate dopo la prova: restano come sono, neutre con la sola scelta colorata |
 
 ## Registro
 
+- **30/12/2026** – Bolle confermate dall'utente dopo la prova sul telefono: restano come sono, anche quelle delle categorie (grigie). Solo documentazione, nessuna modifica al codice.
 - **23/12/2026** – Tag sempre sul minor numero di righe: il conto si fa alla misura minima dei tag (`.misura`), così i 10 tag di oggi stanno in due righe; corretta la misura, che riusava le larghezze precedenti. `VERSIONE_APP` 23/12/2026 · 2. Provato in Chrome headless con un Bilanci API finto a 412, 384 (larghezza del telefono dell'utente), 375 e 360 px e con 14 tag (tre righe); da provare sul telefono.
 - **23/12/2026** – Tag distribuiti in righe equilibrate (`distribuisciTag()`, `.tag-riga`) e tag scelto con il colore della categoria (`--tag-fondo`, `--tag-bordo` impostati in `renderTestaCat()`); `VERSIONE_APP` 23/12/2026 · 1. Nessuna modifica a Bilanci API. Provato in Chrome headless con un Bilanci API finto a 412, 384 e 360 px, compreso il cambio di categoria; da provare sul telefono.
 - **22/12/2026** – Bolle senza animazione: dopo la prima prova sul telefono l'utente l'ha trovata macchinosa e lenta. Tolte le transizioni e lo scossone quando manca la sottocategoria (resta il messaggio); `VERSIONE_APP` 22/12/2026 · 2. Provato in Chrome headless con un Bilanci API finto.
